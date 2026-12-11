@@ -145,7 +145,7 @@ export function Help() {
         ],
         [
           'Where do local emails go?',
-          'With the provided development Compose configuration, Mailpit receives emails. Open its web interface at localhost:8025.',
+          'In local development, Mailpit captures verification emails. Public deployments send them through the configured SMTP provider.',
         ],
         [
           'Why did my link stop working?',

@@ -1,0 +1,36 @@
+# Run with: docker compose -f docker-compose.yml -f docker-compose.hosting.yml up -d --build
+# Requires APP_DOMAIN and SHORT_DOMAIN DNS records pointing at this host.
+services:
+  caddy:
+    image: caddy:2-alpine
+    env_file: .env
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api: {condition: service_healthy}
+      web: {condition: service_started}
+    restart: unless-stopped
+  api:
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN}
+      PUBLIC_API_URL: https://${SHORT_DOMAIN:?Set SHORT_DOMAIN}
+      SHORT_BASE_URL: https://${SHORT_DOMAIN:?Set SHORT_DOMAIN}
+      PLATFORM_DOMAIN: ${SHORT_DOMAIN:?Set SHORT_DOMAIN}
+      TRUST_PROXY_HOPS: 1
+  worker:
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:?Set SMTP_PORT}
+      SMTP_SECURE: ${SMTP_SECURE:?Set SMTP_SECURE}
+      SMTP_USER: ${SMTP_USER:?Set SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM:?Set SMTP_FROM}
+volumes:
+  caddy_data:
+  caddy_config:

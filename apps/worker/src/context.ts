@@ -6,6 +6,7 @@ import { pino } from 'pino';
 import { z } from 'zod';
 export const env = z
   .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     DATABASE_URL: z.string().min(1),
     REDIS_URL: z.string().url(),
     ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/),
@@ -18,6 +19,14 @@ export const env = z
     APP_ORIGIN: z.string().url(),
   })
   .parse(process.env);
+if (
+  env.NODE_ENV === 'production' &&
+  (!env.SMTP_USER ||
+    !env.SMTP_PASSWORD ||
+    ['localhost', 'mailpit'].includes(env.SMTP_HOST) ||
+    env.SMTP_FROM.includes('@localhost'))
+)
+  throw new Error('Production SMTP requires a verified sender and provider credentials');
 export const logger = pino();
 export const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 export const queue = new Queue('scalelink', {
@@ -44,6 +53,7 @@ export const smtp = nodemailer.createTransport({
   host: env.SMTP_HOST,
   port: env.SMTP_PORT,
   secure: env.SMTP_SECURE === 'true',
+  requireTLS: env.NODE_ENV === 'production' && env.SMTP_SECURE !== 'true',
   ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } } : {}),
   connectionTimeout: 10000,
   socketTimeout: 20000,

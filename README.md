@@ -127,3 +127,5 @@ SMTP configuration is required outside Mailpit. Geographic data requires a trust
 See [FEATURES.md](FEATURES.md) for verified items and [docs/VERIFICATION.md](docs/VERIFICATION.md) for test results.
 
 Local geography data and attribution: [docs/GEOGRAPHY.md](docs/GEOGRAPHY.md). Production operator requirements: [docs/PRODUCTION.md](docs/PRODUCTION.md). Verification closure: [docs/REMAINING_VERIFICATION.md](docs/REMAINING_VERIFICATION.md).
+
+For semester-project public hosting, use [DEPLOYMENT.md](DEPLOYMENT.md) and [ENV_SETUP.md](ENV_SETUP.md).
