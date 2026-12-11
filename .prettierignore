@@ -1,0 +1,5 @@
+node_modules
+dist
+**/migrations/**
+docs/api/openapi.json
+pnpm-lock.yaml

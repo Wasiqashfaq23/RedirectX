@@ -1,0 +1,40 @@
+{
+  "name": "scalelink",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "NODE_OPTIONS=--conditions=development pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "NODE_OPTIONS=--conditions=development tsx --test tests/*.test.ts",
+    "db:generate": "pnpm --filter @scalelink/database run generate",
+    "db:migrate": "pnpm --filter @scalelink/database run migrate",
+    "db:deploy": "pnpm --filter @scalelink/database run deploy",
+    "db:seed": "pnpm --filter @scalelink/database run seed",
+    "admin:provision": "NODE_OPTIONS=--conditions=development pnpm --filter @scalelink/api admin:provision",
+    "test:integration": "NODE_OPTIONS=--conditions=development tsx tests/integration.ts",
+    "test:e2e": "NODE_OPTIONS=--conditions=development tsx tests/e2e.ts",
+    "format": "prettier --write .",
+    "test:scheduled": "NODE_OPTIONS=--conditions=development tsx tests/scheduled.ts",
+    "test:remaining": "tsx tests/remaining.ts",
+    "test:browser": "tsx tests/remaining-ui.ts",
+    "test:security": "tsx tests/security-runtime.ts",
+    "test:regression": "node scripts/run-regression.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.18.0",
+    "@types/node": "22.10.7",
+    "eslint": "9.18.0",
+    "otpauth": "9.3.6",
+    "prettier": "3.4.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.3",
+    "typescript-eslint": "8.20.0"
+  }
+}

@@ -1,0 +1,15 @@
+# Production configuration requirements
+
+The verified deployment is the local Docker Compose application. No production DNS, TLS, SMTP, external reputation account, or public ingress has been provisioned by verification.
+
+- **Secrets:** generate separate encryption and visitor-HMAC keys, strong PostgreSQL credentials, and secure SMTP credentials. Store them outside Git using deployment secrets. `.env`, local passwords, downloads, browser profiles and local data are ignored. Back up the encryption key securely: encrypted webhook secrets and queued emails require it. Do not retain bootstrap administrator passwords.
+- **HTTPS and ingress:** terminate TLS for the app, API and each verified short-link host. Set HTTPS `APP_ORIGIN`, `PUBLIC_API_URL`, `SHORT_BASE_URL`, and the exact `PLATFORM_DOMAIN`. Custom domain verification proves ownership; it does not issue certificates. Configure DNS, routing, renewals, firewalling, body limits and trusted proxy hops. The supplied local Compose binds services to loopback and trusts no forwarded IPs. See [geography configuration](GEOGRAPHY.md) before changing proxy trust.
+- **Email:** replace Mailpit with a working SMTP relay; configure SPF, DKIM and DMARC and verify delivery/reputation. Mailpit validates local message content and attachments, not internet deliverability.
+- **Geography:** download/update the free local country dataset monthly, mount it read-only, retain attribution, and restart the API after updates. Country estimates do not provide region/city precision. Private addresses remain unknown. No paid geolocation service is required.
+- **Reputation:** local prohibited-domain rules are the verified default. External malware/reputation results require an operator-provided endpoint and credentials; no successful scan is simulated.
+- **Storage and lifecycle:** persistent PostgreSQL and Redis volumes are retained. Configure encrypted backups and restore drills, adequate disk capacity, monitoring, and operator-controlled analytics retention. Retention removes old analytics according to each workspace policy. Queue delivery is at least once; webhook consumers should verify HMAC signatures and deduplicate event IDs.
+- **Access:** provision the administrator using `pnpm admin:provision`, enroll TOTP, limit platform-admin membership, and revoke unused keys and sessions. API keys do not grant account or platform-admin access.
+- **Operational validation:** runtime verification used the existing Docker images with newly compiled application files copied in, without reinstalling dependencies or deleting volumes. Rebuild normal images from the checked-in source and lockfile for deployment. Verify your ingress, SMTP, DNS, certificates and backup restore in the target infrastructure.
+- **Legal and privacy:** review the clearly labeled privacy/terms templates, retention disclosures, consent obligations and DB-IP attribution before public launch. Geographic and visitor statistics are estimates.
+
+No scalable redirect service, load benchmark, advanced SQE experiment, payment integration or deployment infrastructure was added.

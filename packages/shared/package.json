@@ -1,0 +1,27 @@
+{
+  "name": "@scalelink/shared",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./outbound": {
+      "types": "./dist/outbound.d.ts",
+      "development": "./src/outbound.ts",
+      "default": "./dist/outbound.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "3.24.1",
+    "ipaddr.js": "2.2.0"
+  }
+}

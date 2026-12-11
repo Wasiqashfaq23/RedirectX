@@ -1,0 +1,637 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+enum LinkStatus {
+  DRAFT
+  PENDING
+  REJECTED
+  SCHEDULED
+  ACTIVE
+  DISABLED
+  EXPIRED
+  ARCHIVED
+  QUARANTINED
+  DELETED
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  avatarUrl String?
+  emailVerifiedAt DateTime?
+  pendingEmail String? @unique
+  platformAdmin Boolean @default(false)
+  suspendedAt DateTime?
+  suspensionReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  tokens AccountToken[]
+  twoFactor TwoFactorCredential?
+  recoveryCodes RecoveryCode[]
+  memberships WorkspaceMember[]
+  ownedWorkspaces Workspace[]
+  favorites FavoriteLink[]
+  linkAccesses LinkAccess[]
+  notifications Notification[]
+  preference UserPreference?
+}
+model Session {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  csrfHash String
+  userAgent String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  @@index([userId, expiresAt])
+}
+model AccountToken {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind String
+  tokenHash String @unique
+  payload String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([userId, kind])
+}
+model TwoFactorCredential {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encryptedSecret String
+  enabled Boolean @default(false)
+  lastCounter Int @default(0)
+  createdAt DateTime @default(now())
+}
+model RecoveryCode {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String @unique
+  usedAt DateTime?
+}
+model UserPreference {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme String @default("system")
+  timezone String @default("UTC")
+  emailNotifications Boolean @default(true)
+  categories Json @default("{}")
+}
+model Workspace {
+  id String @id @default(cuid())
+  name String
+  slug String @unique
+  description String @default("")
+  logoUrl String?
+  personal Boolean @default(false)
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  suspendedAt DateTime?
+  suspensionReason String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  settings WorkspaceSettings?
+  members WorkspaceMember[]
+  invitations Invitation[]
+  links Link[]
+  folders Folder[]
+  tags Tag[]
+  campaigns Campaign[]
+  domains CustomDomain[]
+  apiKeys ApiKey[]
+  webhooks Webhook[]
+  audits AuditLog[]
+  reports SavedReport[]
+  aggregates AnalyticsAggregate[]
+}
+model WorkspaceSettings {
+  workspaceId String @id
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  requireApproval Boolean @default(false)
+  retentionDays Int @default(90)
+  defaultDomainId String?
+  defaultExpiryDays Int?
+  prohibitedDomains String[] @default([])
+  allowedCountries String[] @default([])
+  blockedCountries String[] @default([])
+  ipAllowlist String[] @default([])
+  ipBlocklist String[] @default([])
+}
+model WorkspaceMember {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @default(VIEWER)
+  createdAt DateTime @default(now())
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+model Invitation {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  email String
+  role Role
+  tokenHash String @unique
+  status String @default("PENDING")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([workspaceId, status])
+}
+model CustomDomain {
+  id String @id @default(cuid())
+  hostname String @unique
+  workspaceId String?
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  platform Boolean @default(false)
+  verifiedAt DateTime?
+  verificationToken String @unique
+  verificationMethod String @default("TXT")
+  fallbackUrl String?
+  errorMessage String?
+  tlsStatus String @default("UNMANAGED")
+  createdAt DateTime @default(now())
+  links Link[]
+  verifications DomainVerification[]
+  @@index([workspaceId])
+}
+model DomainVerification {
+  id String @id @default(cuid())
+  domainId String
+  domain CustomDomain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  success Boolean
+  detail String
+  createdAt DateTime @default(now())
+}
+model Folder {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name String
+  parentId String?
+  parent Folder? @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Folder[] @relation("FolderTree")
+  links Link[]
+  @@index([workspaceId, parentId])
+}
+model Tag {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name String
+  color String @default("#2563eb")
+  links LinkTag[]
+  @@unique([workspaceId, name])
+}
+model Link {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  domainId String
+  domain CustomDomain @relation(fields: [domainId], references: [id], onDelete: Restrict)
+  code String
+  destination String
+  title String @default("")
+  description String @default("")
+  status LinkStatus @default(ACTIVE)
+  previousStatus LinkStatus?
+  createdBy String
+  folderId String?
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  campaignId String?
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  startsAt DateTime?
+  expiresAt DateTime?
+  maxClicks Int?
+  clickCount Int @default(0)
+  version Int @default(0)
+  oneTime Boolean @default(false)
+  passwordHash String?
+  fallbackUrl String?
+  preview Boolean @default(false)
+  conversionTracking Boolean @default(false)
+  pinned Boolean @default(false)
+  allowedCountries String[] @default([])
+  blockedCountries String[] @default([])
+  ipAllowlist String[] @default([])
+  ipBlocklist String[] @default([])
+  utm Json @default("{}")
+  approvedAt DateTime?
+  lastAccessedAt DateTime?
+  healthStatus String @default("UNKNOWN")
+  useUnhealthyFallback Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+  tags LinkTag[]
+  favorites FavoriteLink[]
+  accesses LinkAccess[]
+  aggregates AnalyticsAggregate[]
+  moderation ModerationAction[]
+  revisions LinkRevision[]
+  rules RedirectRule[]
+  experiments Experiment[]
+  clicks ClickEvent[]
+  qrCodes QRCode[]
+  healthCheck HealthCheck?
+  healthResults HealthCheckResult[]
+  approvals ApprovalRequest[]
+  abuseReports AbuseReport[]
+  conversions ConversionEvent[]
+  @@unique([domainId, code])
+  @@index([workspaceId, status, createdAt])
+  @@index([workspaceId, folderId])
+  @@index([workspaceId, campaignId])
+  @@index([expiresAt, status])
+}
+model LinkTag {
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  tagId String
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([linkId, tagId])
+}
+model FavoriteLink {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  @@id([userId, linkId])
+}
+model LinkRevision {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  actorId String
+  before Json
+  after Json
+  createdAt DateTime @default(now())
+  @@index([linkId, createdAt])
+}
+model RedirectRule {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  name String
+  priority Int
+  enabled Boolean @default(true)
+  destination String
+  conditions Json
+  createdAt DateTime @default(now())
+  @@unique([linkId, priority])
+}
+model Experiment {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  name String
+  status String @default("DRAFT")
+  startsAt DateTime?
+  endsAt DateTime?
+  winnerId String?
+  history Json @default("[]")
+  createdAt DateTime @default(now())
+  variants ExperimentVariant[]
+  @@index([linkId, status])
+}
+model ExperimentVariant {
+  id String @id @default(cuid())
+  experimentId String
+  experiment Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+  name String
+  destination String
+  weight Int
+  active Boolean @default(true)
+  conversions ConversionEvent[]
+}
+model ConversionEvent {
+  id String @id @default(cuid())
+  workspaceId String
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant ExperimentVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  eventKey String
+  goal String
+  value Decimal @default(0) @db.Decimal(14, 4)
+  visitorId String?
+  createdAt DateTime @default(now())
+  @@unique([workspaceId, eventKey])
+  @@index([workspaceId, createdAt])
+}
+model ClickEvent {
+  id String @id @default(uuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  workspaceId String
+  visitorId String
+  success Boolean @default(true)
+  reason String?
+  destination String?
+  country String?
+  region String?
+  device String
+  os String
+  browser String
+  language String?
+  referrer String?
+  utm Json @default("{}")
+  ruleId String?
+  variantId String?
+  qrCodeId String?
+  campaignId String?
+  bot Boolean @default(false)
+  processedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([workspaceId, createdAt])
+  @@index([linkId, createdAt])
+  @@index([workspaceId, visitorId, createdAt])
+  @@index([processedAt, createdAt])
+}
+model AnalyticsAggregate {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  hour DateTime
+  clicks Int @default(0)
+  failures Int @default(0)
+  bots Int @default(0)
+  qrClicks Int @default(0)
+  @@unique([linkId, hour])
+  @@index([workspaceId, hour])
+}
+model QRCode {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  title String
+  description String @default("")
+  configuration Json
+  archived Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([linkId])
+}
+model Campaign {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name String
+  description String @default("")
+  objective String @default("")
+  status String @default("DRAFT")
+  tags String[] @default([])
+  startsAt DateTime?
+  endsAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  links Link[]
+  goals CampaignGoal[]
+  @@index([workspaceId, status])
+}
+model CampaignGoal {
+  id String @id @default(cuid())
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  name String
+  target Int?
+  @@unique([campaignId, name])
+}
+model HealthCheck {
+  linkId String @id
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(true)
+  intervalMinutes Int @default(60)
+  nextCheckAt DateTime @default(now())
+}
+model HealthCheckResult {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  status String
+  httpStatus Int?
+  latencyMs Int
+  error String?
+  checkedAt DateTime @default(now())
+  @@index([linkId, checkedAt])
+}
+model AbuseReport {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  reason String
+  details String
+  reporterEmail String?
+  status String @default("OPEN")
+  createdAt DateTime @default(now())
+  moderation ModerationAction[]
+  @@index([status, createdAt])
+}
+model SecurityEvent {
+  id String @id @default(cuid())
+  workspaceId String?
+  userId String?
+  type String
+  detail String
+  createdAt DateTime @default(now())
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+}
+model BlockedDomain {
+  id String @id @default(cuid())
+  hostname String @unique
+  reason String
+  createdAt DateTime @default(now())
+}
+model ModerationAction {
+  id String @id @default(cuid())
+  abuseReportId String?
+  abuseReport AbuseReport? @relation(fields: [abuseReportId], references: [id], onDelete: SetNull)
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  actorId String
+  action String
+  reason String
+  createdAt DateTime @default(now())
+}
+model ApprovalRequest {
+  id String @id @default(cuid())
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  requestedBy String
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  decisions ApprovalDecision[]
+  @@index([linkId, status])
+}
+model ApprovalDecision {
+  id String @id @default(cuid())
+  requestId String
+  request ApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actorId String
+  decision String
+  comment String
+  createdAt DateTime @default(now())
+}
+model ApiKey {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name String
+  description String @default("")
+  prefix String
+  keyHash String @unique
+  scopes String[]
+  expiresAt DateTime?
+  revokedAt DateTime?
+  lastUsedAt DateTime?
+  dailyQuota Int @default(10000)
+  rateLimit Int @default(120)
+  createdBy String
+  createdAt DateTime @default(now())
+  usage ApiUsage[]
+  @@index([workspaceId])
+}
+model ApiUsage {
+  id String @id @default(cuid())
+  keyId String
+  key ApiKey @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  day DateTime
+  count Int @default(0)
+  @@unique([keyId, day])
+}
+model Webhook {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name String
+  url String
+  encryptedSecret String
+  events String[]
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now())
+  deliveries WebhookDelivery[]
+  @@index([workspaceId])
+}
+model WebhookDelivery {
+  id String @id @default(uuid())
+  webhookId String
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  eventId String
+  event String
+  payload Json
+  status String @default("PENDING")
+  attempts Int @default(0)
+  httpStatus Int?
+  error String?
+  deliveredAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([webhookId, eventId])
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId String?
+  category String
+  title String
+  body String
+  href String?
+  dedupeKey String? @unique
+  readAt DateTime?
+  dismissedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, readAt, createdAt])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actorId String
+  action String
+  resourceType String
+  resourceId String
+  before Json?
+  after Json?
+  outcome String @default("SUCCESS")
+  createdAt DateTime @default(now())
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, action])
+}
+model SavedReport {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name String
+  filters Json
+  createdBy String
+  createdAt DateTime @default(now())
+  schedules ReportSchedule[]
+  shares SharedReport[]
+}
+model ReportSchedule {
+  id String @id @default(cuid())
+  reportId String
+  report SavedReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  recipient String
+  intervalDays Int @default(7)
+  nextRunAt DateTime
+  enabled Boolean @default(true)
+}
+model SharedReport {
+  id String @id @default(cuid())
+  reportId String
+  report SavedReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+}
+model PlatformSettings {
+  id String @id @default("platform")
+  registrationEnabled Boolean @default(true)
+  authRateLimit Int @default(10)
+  creationRateLimit Int @default(60)
+  apiRateLimit Int @default(120)
+  updatedAt DateTime @updatedAt
+}
+
+// Durable handoff to BullMQ for email and notification work.
+model OutboxMessage {
+  id String @id @default(cuid())
+  kind String
+  payload Json
+  completedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([completedAt, createdAt])
+}
+
+model LinkAccess {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkId String
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  accessedAt DateTime @default(now())
+  @@id([userId, linkId])
+  @@index([userId, accessedAt])
+}

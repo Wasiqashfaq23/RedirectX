@@ -1,0 +1,38 @@
+{
+  "name": "@scalelink/database",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./analytics": {
+      "types": "./dist/analytics.d.ts",
+      "development": "./src/analytics.ts",
+      "default": "./dist/analytics.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "generate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js generate",
+    "migrate": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate dev",
+    "deploy": "node --env-file-if-exists=../../.env node_modules/prisma/build/index.js migrate deploy",
+    "seed": "tsx --env-file=../../.env prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.2.1",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "prisma": "6.2.1",
+    "argon2": "0.41.1"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}
