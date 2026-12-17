@@ -25,6 +25,7 @@
     "test:remaining": "tsx tests/remaining.ts",
     "test:browser": "tsx tests/remaining-ui.ts",
     "test:security": "tsx tests/security-runtime.ts",
+    "test:cases": "ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/run.ts",
     "test:regression": "node scripts/run-regression.mjs"
   },
   "devDependencies": {

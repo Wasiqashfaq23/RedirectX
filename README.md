@@ -2,9 +2,10 @@
 
 ScaleLink is a multi-user link management application built as a pnpm monorepo: React/Vite frontend, Express management API, PostgreSQL/Prisma, Redis/BullMQ, SMTP email, and an isolated ordinary redirect handler.
 
-**Status:** builds, type-checks, lints and runs locally. Verified against the running stack by 9 unit tests, the
-integration suite, a 157-check end-to-end suite, background-job checks, and a browser walk-through (desktop and
-mobile, light and dark). See [FEATURES.md](FEATURES.md) for per-feature evidence and the short list of items that are
+**Status:** builds, type-checks, lints and runs locally. Verified against the running stack by 11 unit tests, the
+integration suite, a 140-check end-to-end suite, 60 remaining-workflow assertions, 17 security assertions,
+background-job checks, a 14-check browser walk-through (desktop and mobile, light and dark), and a 220-case SQE
+suite (see `docs/08-test-cases.csv`). See [FEATURES.md](FEATURES.md) for per-feature evidence and the short list of items that are
 implemented but not yet covered by a test, and [docs/VERIFICATION.md](docs/VERIFICATION.md) for results. This is not
 a production security certification; review [docs/SECURITY.md](docs/SECURITY.md) before public deployment.
 
@@ -85,22 +86,36 @@ Existing users are promoted without overwriting their password or verification s
 
 ## Verification
 
+The setup commands under [Local development](#local-development) are the project's original instructions. They were used to bring up the evaluated stack (`pnpm dev` with Postgres/Redis/Mailpit containers) but were not re-executed during the final documentation pass.
+
 ```sh
-pnpm -r --filter './packages/*' build
-pnpm typecheck
-pnpm lint
-pnpm test        # unit tests
-pnpm build       # all packages and apps
+pnpm typecheck   # verified 2026-12-17: exit 0
+pnpm lint        # verified 2026-12-17: exit 0, 0 warnings
+pnpm test        # verified 2026-12-17: 11/11 unit tests
+pnpm -r --filter './packages/*' build   # not re-run in the final documentation pass
+pnpm build       # not re-run in the final documentation pass
 ```
 
 The functional suites run against a local stack (API, worker, PostgreSQL, Redis, Mailpit). They create and delete
-their own temporary accounts and refuse to target anything but localhost:
+their own temporary accounts and refuse to target anything but localhost. These are the commands used for the
+recorded runs (last full run 2026-12-17; not re-executed after the final documentation edits):
 
 ```sh
-ALLOW_INTEGRATION_TESTS=1 pnpm test:integration
-ALLOW_INTEGRATION_TESTS=1 pnpm test:scheduled     # uses `docker compose exec postgres` to make a report due now
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/integration.ts
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/e2e.ts
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/remaining.ts
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/security-runtime.ts
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/scheduled.ts
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/remaining-ui.ts
+```
+
+`tests/scheduled.ts` uses `docker compose exec postgres` to make a report due now. The admin/e2e run requires
+provisioning and passing the admin credentials first:
+
+```sh
 ADMIN_EMAIL=admin-test@example.test ADMIN_PASSWORD=<12+ chars> pnpm admin:provision
-ALLOW_INTEGRATION_TESTS=1 TEST_ADMIN_EMAIL=admin-test@example.test TEST_ADMIN_PASSWORD=<same> pnpm test:e2e
+ALLOW_INTEGRATION_TESTS=1 TEST_ADMIN_EMAIL=admin-test@example.test TEST_ADMIN_PASSWORD=<same> \
+  node --env-file=.env --import tsx tests/e2e.ts
 ```
 
 The suites register several accounts from one address. With the default platform auth limit (10 credential
@@ -119,6 +134,26 @@ Redis between runs.
 - QR codes inherit their managed link's campaign. Campaign links can be assigned in bulk; individual link editing can remove/move an assignment. Reports use persisted data and revocable hashed share tokens.
 - Webhook consumers must verify HMAC signatures/timestamps and deduplicate event IDs. External delivery and SMTP are at least once; an acknowledgement crash can cause a retry.
 - Health and webhook requests validate DNS and every redirect hop, pin public IPs, bound time/body sizes, and reject private/metadata networks. This phase has no unrestricted server-side destination preview fetch.
+
+## SQE deliverables (2026-12-17)
+
+This repository contains a complete Software Quality Engineering evidence set in `docs/` (start with `docs/COVER.md`):
+
+- **Requirements & planning:** `00-repository-audit.md`, `01-introduction-and-scope.md`, `02-system-requirements.md` (66 FR + 15 NFR), `03-iso-25010-quality-model.md`, `04-test-strategy.md`, `05-test-plan.md`, `06-risk-analysis.md`, `07-test-design.md`.
+- **Test cases & execution:** `08-test-cases.csv` (220 executable cases, 220 PASS), `09-traceability-matrix.md`, `10-manual-test-execution.md` (21/21), `11-automated-test-execution.md`, `12-performance-testing.md`, `13-security-testing.md`, `14-accessibility-testing.md`, `15-compatibility-testing.md`.
+- **Defects & reports:** `16-defect-report.md` + `defects.csv` (8 defects: 6 fixed, DEF-004 performance and DEF-008 mobile header clipping open), `17-fixes-and-regression.md`, `18-metrics-and-measurements.md`, `19-screenshots-and-evidence.md`, `20-conclusion.md`, `21-future-recommendations.md`, `22-sqe-process-report.md`.
+- **Evidence:** 24 screenshots in `docs/evidence/screenshots/`, logs and JSON results in `test-results/{automated,cases,manual,perf,a11y,compat,security-extra,probes}/`.
+- **Reproducible harness:** `scripts/sqe/` (`run.ts` + `lib.ts` + `cases/*.ts` for the 220 cases; `manual-ui.ts`, `a11y.ts`, `compat.ts`, `perf.ts`, `security-extra.ts`, `probe-health.ts`, `probe-recovery.ts`).
+
+```sh
+pnpm test:cases   # last run 2026-12-17: 220/220; needs raised rate limits (see note below)
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/manual-ui.ts   # verified 2026-12-17: 21/21
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/perf.ts
+ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/security-extra.ts
+# AXE_PATH=/path/to/axe.min.js ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/a11y.ts
+```
+
+The SQE case suite assumes temporarily raised PlatformSettings rate limits (auth 200 / api 10000 / creation 10000) and flushed Redis `limit:*` keys; restore defaults (auth 10 / api 120 / creation 60) afterwards.
 
 ## External setup
 

@@ -149,7 +149,8 @@ admin.post(
     const data = z
       .object({ action: z.enum(['QUARANTINE', 'RESTORE']), reason: z.string().min(5).max(2000) })
       .parse(req.body);
-    const link = await db.link.findUniqueOrThrow({ where: { id: req.params.id } });
+    const link = await db.link.findUnique({ where: { id: req.params.id } });
+    if (!link) throw new AppError(404, 'NOT_FOUND', 'Link not found');
     await db.$transaction([
       db.link.update({
         where: { id: link.id },

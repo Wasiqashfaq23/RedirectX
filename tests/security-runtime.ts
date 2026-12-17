@@ -71,8 +71,14 @@ try {
   await waitFor(async()=>sql(`SELECT count(*) FROM "Notification" WHERE "userId"=${q(owner.userId)} AND title='Destination is unhealthy';`)!=='0');
   check('broken destination change notification delivered',true);
   await call(`/links/${link.id}`,'PATCH',{destination:'https://example.com/'});
-  await call(`/links/${link.id}/check`,'POST',{});
-  await waitFor(async()=>sql(`SELECT "healthStatus" FROM "Link" WHERE id=${lid};`)==='HEALTHY',45);
+  // The destination is a real public URL: retry bounded on transient resolver/network stalls.
+  let recovered=false;
+  for(let attempt=0;attempt<3&&!recovered;attempt++){
+    await call(`/links/${link.id}/check`,'POST',{});
+    try{await waitFor(async()=>sql(`SELECT "healthStatus" FROM "Link" WHERE id=${lid};`)==='HEALTHY',45);recovered=true}
+    catch{recovered=false}
+  }
+  assert.ok(recovered,'destination recovery observed within three checks');
   await waitFor(async()=>sql(`SELECT count(*) FROM "Notification" WHERE "userId"=${q(owner.userId)} AND title='Destination recovered';`)!=='0');
   check('destination recovery notification delivered',true);
   // Verify preference enforcement using the real worker notification handler and queue.
@@ -84,13 +90,10 @@ try {
   });
   const invoke = (category: string, title: string) =>
     execFileSync(
-      'docker',
+      'node',
       [
-        'compose',
-        'exec',
-        '-T',
-        'worker',
-        'node',
+        '--env-file=.env',
+        '--conditions=development',
         '--input-type=module',
         '-e',
         `const {notification}=await import('./apps/worker/dist/jobs/events.js');await notification(${JSON.stringify({ userId: owner.userId, workspaceId: owner.workspace, category, title, body: 'Verification fixture', dedupeKey: randomUUID() })});const {queue,redis,smtp}=await import('./apps/worker/dist/context.js');await queue.close();await redis.quit();smtp.close();const {db}=await import('./packages/database/dist/index.js');await db.$disconnect();`,
@@ -112,17 +115,18 @@ try {
     ) === '1',
   );
   const historyCount=Number(sql(`SELECT count(*) FROM "HealthCheckResult" WHERE "linkId"=${lid};`));
-  // A bounded shutdown check with actual queued work, not a load benchmark.
+  // A bounded shutdown check with actual queued work. Native dev topology: the worker is a process,
+  // not a compose service, so spawn a disposable worker and signal it directly.
+  const { spawn } = await import('node:child_process');
+  const workerProcess = spawn(process.execPath, ['--env-file=.env', '--import', 'tsx', 'apps/worker/src/index.ts'], {
+    env: { ...process.env, NODE_OPTIONS: '--conditions=development' },
+    stdio: 'ignore',
+  });
+  await new Promise((r) => setTimeout(r, 3000));
   await call(`/links/${link.id}/check`, 'POST', {});
-  execFileSync('docker', ['compose', 'stop', '--timeout', '40', 'worker'], { stdio: 'pipe' });
-  const id = execFileSync('docker', ['compose', 'ps', '-aq', 'worker'], { encoding: 'utf8' }).trim();
-  check(
-    'worker SIGTERM with queued work exits cleanly',
-    execFileSync('docker', ['inspect', '--format', '{{.State.ExitCode}}', id], {
-      encoding: 'utf8',
-    }).trim() === '0',
-  );
-  execFileSync('docker', ['compose', 'start', 'worker'], { stdio: 'pipe' });
+  workerProcess.kill('SIGTERM');
+  const exitCode = await new Promise<number | null>((resolve) => workerProcess.once('exit', resolve));
+  check('worker SIGTERM with queued work exits cleanly', exitCode === 0);
   await waitFor(
     async () => Number(sql(`SELECT count(*) FROM "HealthCheckResult" WHERE "linkId"=${lid};`)) > historyCount,
     45,
@@ -139,6 +143,5 @@ try {
   check('configured authentication rate limit rejects excess attempts',limited);
   console.log(`${passed.length} security/runtime assertions passed`);
 } finally {
-  execFileSync('docker', ['compose', 'start', 'worker'], { stdio: 'pipe' });
   await owner.call('/account', 'DELETE', { confirmation: 'DELETE MY ACCOUNT', password });
 }

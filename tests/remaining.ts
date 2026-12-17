@@ -137,13 +137,10 @@ try {
   const runGeo = (ip: string) =>
     JSON.parse(
       execFileSync(
-        'docker',
+        'node',
         [
-          'compose',
-          'exec',
-          '-T',
-          'api',
-          'node',
+          '--env-file=.env',
+          '--conditions=development',
           '--input-type=module',
           '-e',
           `const {redirect}=await import('./apps/api/dist/services/redirect.js');const req={params:{code:${JSON.stringify(link.code)}},headers:{host:'localhost','user-agent':'Verification'},ip:${JSON.stringify(ip)},method:'GET',query:{},cookies:{},get(name){return this.headers[name.toLowerCase()]}};try{const result=await redirect(req);console.log(JSON.stringify({destination:result.destination}))}catch(e){console.log(JSON.stringify({status:e.status,code:e.code}))}const {jobs,redis}=await import('./apps/api/dist/lib/redis.js');await jobs.close();await redis.quit();const {db}=await import('./packages/database/dist/index.js');await db.$disconnect();`,
@@ -370,7 +367,8 @@ try {
   await fetch(`${base}/api/v1/auth/me?token=${marker}`, {
     headers: { Authorization: `Bearer ${marker}`, Cookie: `sl_session=${marker}`, 'X-CSRF-Token': marker },
   });
-  const logs = execFileSync('docker', ['compose', 'logs', '--since', '30s', 'api'], { encoding: 'utf8' });
+  const { readFileSync } = await import('node:fs');
+  const logs = readFileSync('.artifacts/dev.log', 'utf8');
   check('structured logs redact request secrets', !logs.includes(marker));
   console.log(`${passed.length} remaining-workflow assertions passed`);
 } finally {

@@ -37,3 +37,6 @@ test-results/
 *.bak
 *.sql
 !packages/database/prisma/migrations/**/*.sql
+
+# Local submission archives (docs.zip, submission zip, split test archives)
+/*.zip

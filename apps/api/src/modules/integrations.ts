@@ -198,7 +198,7 @@ integrations.post(
     await jobs.add(
       'health',
       { linkId: req.params.id },
-      { jobId: `health-${req.params.id}-${Math.floor(Date.now() / 60000)}` },
+      { jobId: `health-${req.params.id}-manual-${Date.now()}` },
     );
     res.status(202).json({ data: { queued: true } });
   }),

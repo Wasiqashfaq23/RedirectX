@@ -170,7 +170,12 @@ export function AppLayout() {
           )}
         </nav>
         <div className="sidebar-bottom">
-          <Button variant="ghost" onClick={toggleSidebar} aria-label="Toggle sidebar">
+          <Button
+            variant="ghost"
+            onClick={toggleSidebar}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+          >
             <PanelLeftClose size={18} />
             {!collapsed && 'Collapse sidebar'}
           </Button>

@@ -210,13 +210,13 @@ try {
   await browser.js("[...document.querySelectorAll('summary')].find(e=>e.textContent.includes('Variant performance')).click()");
   await browser.until('Export results CSV');
   await browser.click('Export results CSV');
-  const file = await waitFor(async () =>
-    readdirSync('.artifacts/downloads').find((n) => n.startsWith('experiment-results') && n.endsWith('.csv')),
-  );
-  check(
-    'experiment result CSV downloads with real variant rows',
-    readFileSync(`.artifacts/downloads/${file}`, 'utf8').includes(exp.variants[0].id),
-  );
+  await waitFor(async () => {
+    const file = readdirSync('.artifacts/downloads').find(
+      (n) => n.startsWith('experiment-results') && n.endsWith('.csv'),
+    );
+    return !!file && readFileSync(`.artifacts/downloads/${file}`, 'utf8').includes(exp.variants[0].id);
+  });
+  check('experiment result CSV downloads with real variant rows', true);
   console.log(`${passed.length} remaining browser assertions passed`);
 } catch (error) {
   try {

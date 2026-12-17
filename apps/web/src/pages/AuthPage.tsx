@@ -84,7 +84,7 @@ export function AuthPage({ mode }: { mode: string }) {
     }
   };
   return (
-    <div className="auth-card">
+    <main id="main" className="auth-card">
       <h1>{labels[mode]}</h1>
       <p className="muted">
         {mode === 'login'
@@ -140,6 +140,6 @@ export function AuthPage({ mode }: { mode: string }) {
           </Button>
         )}
       </div>
-    </div>
+    </main>
   );
 }

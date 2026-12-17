@@ -25,13 +25,10 @@ export async function waitFor<T>(fn: () => Promise<T | undefined | false>, secon
 }
 export function workerJob(name: 'sweep' | 'retention') {
   execFileSync(
-    'docker',
+    'node',
     [
-      'compose',
-      'exec',
-      '-T',
-      'worker',
-      'node',
+      '--env-file=.env',
+      '--conditions=development',
       '--input-type=module',
       '-e',
       `const {${name}}=await import('./apps/worker/dist/jobs/scheduler.js'); await ${name}(); const {queue,redis,smtp}=await import('./apps/worker/dist/context.js');await queue.close();await redis.quit();smtp.close(); const {db}=await import('./packages/database/dist/index.js');await db.$disconnect();`,

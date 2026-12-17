@@ -66,7 +66,7 @@ const features = [
 ] as const;
 export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
   return (
-    <main className="public-content">
+    <main id="main" className="public-content">
       <section className="hero">
         <p className="muted">LINK MANAGEMENT, WITH CLARITY</p>
         <h1>
@@ -111,7 +111,7 @@ export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
 }
 export function Help() {
   return (
-    <main className="public-content">
+    <main id="main" className="public-content">
       <h1>Help center</h1>
       <p className="muted">Practical answers for managing your workspace.</p>
       {[
@@ -164,7 +164,7 @@ export function Help() {
 }
 export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
   return (
-    <main className="public-content">
+    <main id="main" className="public-content">
       <h1>{kind === 'privacy' ? 'Privacy policy template' : 'Terms of service template'}</h1>
       <div className="notice">
         Deployment template — requires operator details and qualified legal review before public deployment.
@@ -248,7 +248,7 @@ export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
 export function Abuse() {
   const [sent, setSent] = useState(false);
   return (
-    <main className="public-content">
+    <main id="main" className="public-content">
       <div className="auth-card">
         <h1>Report a link</h1>
         <p className="muted">Help the workspace administrators review a potentially harmful short link.</p>
@@ -289,7 +289,7 @@ export function SharedReport() {
   const { token } = useParams();
   const query = useData<Analytics & { name: string }>(`/shared/${token}`);
   return (
-    <main className="public-content">
+    <main id="main" className="public-content">
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -319,7 +319,7 @@ export function SharedReport() {
 }
 export function NotFound() {
   return (
-    <main className="public-content">
+    <main id="main" className="public-content">
       <h1>Page not found</h1>
       <p>The address may have changed or the resource is unavailable.</p>
       <Button asChild>
