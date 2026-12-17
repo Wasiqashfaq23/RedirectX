@@ -119,7 +119,7 @@ export function AuthPage({ mode }: { mode: string }) {
           <>
             <Link to="/forgot-password">Forgot password?</Link>
             <p>
-              New to ScaleLink? <Link to="/register">Create an account</Link>
+              New to RedirectX? <Link to="/register">Create an account</Link>
             </p>
           </>
         ) : (

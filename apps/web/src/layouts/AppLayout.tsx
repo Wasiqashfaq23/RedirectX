@@ -124,7 +124,7 @@ export function AppLayout() {
           <span className="brand-icon">
             <Link2 size={21} />
           </span>
-          {!collapsed && 'ScaleLink'}
+          {!collapsed && 'RedirectX'}
         </Link>
         {!collapsed && (
           <>
@@ -319,7 +319,7 @@ export function AppLayout() {
       <Modal
         open={command}
         onOpenChange={setCommand}
-        title="Search ScaleLink"
+        title="Search RedirectX"
         description="Search workspace links or navigate to a section."
       >
         <input

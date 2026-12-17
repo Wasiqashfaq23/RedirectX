@@ -1,5 +1,17 @@
 import { Outlet, Link, useParams } from 'react-router-dom';
-import { Link2, ArrowRight, Shield, BarChart3, Globe, QrCode, Users, GitBranch } from 'lucide-react';
+import {
+  Link2,
+  ArrowRight,
+  Shield,
+  BarChart3,
+  Globe,
+  QrCode,
+  Users,
+  GitBranch,
+  Activity,
+  Check,
+  ArrowUpRight,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../components/ui/button';
 import { SmartForm, Loading, ErrorState } from '../components/common';
@@ -15,7 +27,7 @@ export function PublicLayout() {
           <span className="brand-icon">
             <Link2 size={22} />
           </span>
-          ScaleLink
+          RedirectX
         </Link>
         <nav className="actions" aria-label="Public navigation">
           <Link to="/features">Features</Link>
@@ -27,7 +39,7 @@ export function PublicLayout() {
       </header>
       <Outlet />
       <footer className="footer">
-        <span className="muted">ScaleLink · Links with a purpose</span>
+        <span className="muted">RedirectX · Links with a purpose</span>
         <Link to="/privacy">Privacy</Link>
         <Link to="/terms">Terms</Link>
         <Link to="/abuse">Report abuse</Link>
@@ -68,43 +80,83 @@ export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
   return (
     <main id="main" className="public-content">
       <section className="hero">
-        <p className="muted">LINK MANAGEMENT, WITH CLARITY</p>
-        <h1>
-          {featuresOnly
-            ? 'Every link. One connected workspace.'
-            : 'Short links. Clear insights. More control.'}
-        </h1>
-        <p>
-          Create recognizable links, guide visitors to the right destination, and understand what happens
-          next. Built for individuals and growing teams.
-        </p>
-        <div className="actions">
-          <Button asChild>
-            <Link to="/register">
-              Create your workspace <ArrowRight size={17} />
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/features">Explore the features</Link>
-          </Button>
+        <div className="hero-copy">
+          <p className="eyebrow">REDIRECTX / LINK INFRASTRUCTURE</p>
+          <h1>{featuresOnly ? 'Every destination, in one connected workspace.' : 'Links that keep moving.'}</h1>
+          <p className="hero-lede">
+            Create recognizable links, route every visitor with intent, and see the signal behind each click.
+            A calm control plane for teams who care where the web leads.
+          </p>
+          <div className="actions">
+            <Button asChild>
+              <Link to="/register">
+                Create your workspace <ArrowRight size={17} />
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/features">See how it works</Link>
+            </Button>
+          </div>
+          <div className="hero-proof" aria-label="RedirectX capabilities">
+            <span><Check size={14} /> No credit card</span>
+            <span><Check size={14} /> Built for teams</span>
+            <span><Check size={14} /> API-first</span>
+          </div>
+        </div>
+        <div className="hero-console" aria-label="RedirectX workspace preview">
+          <div className="console-topline">
+            <span className="console-dot" aria-hidden="true" />
+            <span>Workspace / Overview</span>
+            <span className="console-live"><Activity size={13} /> Live</span>
+          </div>
+          <div className="console-heading">
+            <div>
+              <span className="console-kicker">THIS MONTH</span>
+              <strong>Traffic, in context.</strong>
+            </div>
+            <ArrowUpRight size={18} aria-hidden="true" />
+          </div>
+          <div className="console-metrics">
+            <div><span>Clicks</span><strong>24,892</strong><small>+18.4%</small></div>
+            <div><span>Active links</span><strong>1,284</strong><small>+6.2%</small></div>
+          </div>
+          <div className="console-chart" aria-hidden="true">
+            <span style={{ height: '35%' }} /><span style={{ height: '54%' }} /><span style={{ height: '42%' }} />
+            <span style={{ height: '72%' }} /><span style={{ height: '61%' }} /><span style={{ height: '84%' }} />
+            <span style={{ height: '69%' }} /><span style={{ height: '96%' }} />
+          </div>
+          <div className="console-row"><span><Link2 size={14} /> go.redirectx.io/summer</span><strong>8,420</strong></div>
+          <div className="console-row"><span><Link2 size={14} /> go.redirectx.io/onboarding</span><strong>5,104</strong></div>
         </div>
       </section>
-      <section className="three-column" aria-label="ScaleLink features">
-        {features.map(([title, body, Icon]) => (
-          <article className="card" key={title}>
-            <Icon size={23} style={{ color: 'hsl(var(--primary))', marginBottom: 18 }} />
-            <h2>{title}</h2>
-            <p className="muted">{body}</p>
-          </article>
-        ))}
+      <section className="feature-section" aria-label="RedirectX features">
+        <div className="section-intro">
+          <p className="eyebrow">THE CONTROL PLANE</p>
+          <h2>Less dashboard. More direction.</h2>
+          <p className="muted">The essentials are close at hand, so your team can move from signal to action without hunting through a maze of settings.</p>
+        </div>
+        <div className="feature-list">
+          {features.map(([title, body, Icon], index) => (
+            <article className="feature-item" key={title}>
+              <span className="feature-number">0{index + 1}</span>
+              <Icon size={20} aria-hidden="true" />
+              <div><h3>{title}</h3><p className="muted">{body}</p></div>
+              <ArrowUpRight size={17} className="feature-arrow" aria-hidden="true" />
+            </article>
+          ))}
+        </div>
       </section>
-      <section className="card section-gap">
-        <Shield size={24} />
-        <h2 className="section-gap">Control, without guesswork</h2>
-        <p className="muted">
-          Use password protection, expiration, approval workflows, scoped API keys, and activity logs.
-          ScaleLink labels unavailable geographic and reputation integrations honestly.
-        </p>
+      <section className="security-band section-gap">
+        <div className="security-mark"><Shield size={24} /></div>
+        <div>
+          <p className="eyebrow">BUILT FOR TRUST</p>
+          <h2>Control, without guesswork.</h2>
+          <p className="muted">
+            Use password protection, expiration, approval workflows, scoped API keys, and activity logs.
+            RedirectX labels unavailable geographic and reputation integrations honestly.
+          </p>
+        </div>
+        <Link to="/help" className="text-link">Read the docs <ArrowRight size={15} /></Link>
       </section>
     </main>
   );
@@ -125,7 +177,7 @@ export function Help() {
         ],
         [
           'Why is a country unknown?',
-          'Geography requires a trusted configured source. Without one, ScaleLink leaves the value unknown. Allowlist restrictions deny unknown regions.',
+          'Geography requires a trusted configured source. Without one, RedirectX leaves the value unknown. Allowlist restrictions deny unknown regions.',
         ],
         [
           'Are unique visitors exact?',
@@ -212,7 +264,7 @@ export function Legal({ kind }: { kind: 'privacy' | 'terms' }) {
         <>
           <h2>Service</h2>
           <p>
-            ScaleLink provides URL management, redirection, QR configuration, workspace collaboration, and
+            RedirectX provides URL management, redirection, QR configuration, workspace collaboration, and
             traffic reporting. The deploying operator must identify itself and publish contact information,
             applicable jurisdiction, and effective dates.
           </p>
@@ -257,7 +309,7 @@ export function Abuse() {
         ) : (
           <SmartForm
             fields={[
-              { name: 'url', label: 'ScaleLink short URL', type: 'url', required: true },
+              { name: 'url', label: 'RedirectX short URL', type: 'url', required: true },
               {
                 name: 'reason',
                 label: 'Reason',
