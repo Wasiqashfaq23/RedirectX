@@ -1,3 +1,4 @@
+import './management.css';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ResourceManager } from '../components/ResourceManager';
@@ -16,7 +17,7 @@ export function Reports() {
     'Share created',
   );
   return (
-    <>
+    <div className="management-page">
       <ResourceManager
         title="Reports"
         description="Save filters, schedule email summaries, and issue revocable read-only links."
@@ -38,7 +39,7 @@ export function Reports() {
             key: 'schedules',
             label: 'Schedules',
             render: (r) => (
-              <div>
+              <div className="report-actions-list">
                 {(r.schedules as Row[]).map((s) => (
                   <p key={s.id}>
                     {String(s.recipient)} · every {String(s.intervalDays)} days{' '}
@@ -58,7 +59,7 @@ export function Reports() {
             key: 'shares',
             label: 'Shared links',
             render: (r) => (
-              <div>
+              <div className="report-actions-list">
                 {(r.shares as Row[]).map((s) => (
                   <p key={s.id}>
                     {s.revokedAt ? 'Revoked' : `Expires ${s.expiresAt}`}{' '}
@@ -123,6 +124,6 @@ export function Reports() {
           }}
         />
       </Modal>
-    </>
+    </div>
   );
 }

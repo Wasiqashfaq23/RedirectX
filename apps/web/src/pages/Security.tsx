@@ -5,6 +5,7 @@ import { Button } from '../components/ui/button';
 import { useData, useAction } from '../hooks/data';
 import { api } from '../services/api';
 import type { Row } from '../types';
+import './management.css';
 export function Security() {
   const query = useData<{
     alerts: Row[];
@@ -25,7 +26,7 @@ export function Security() {
     'Moderation recorded',
   );
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="Security & trust"
         description="Review reports, quarantine unsafe destinations, and investigate activity."
@@ -36,21 +37,7 @@ export function Security() {
         <ErrorState error={query.error} />
       ) : (
         <>
-          <div className="notice">
-            Reputation mode:{' '}
-            {query.data!.data.reputationMode === 'local'
-              ? 'Local prohibited-domain rules. No external malware scan is being performed.'
-              : 'Configured external reputation provider.'}{' '}
-            Geography:{' '}
-            {query.data!.data.geographyAvailable
-              ? String(query.data!.data.geographySource ?? 'Configured source')
-              : 'unavailable; countries remain unknown'}
-            .{' '}
-            <a href="https://db-ip.com" target="_blank" rel="noreferrer">
-              IP Geolocation by DB-IP
-            </a>
-          </div>
-          <h2>Abuse reports</h2>
+          <h2 className="management-section-heading">Abuse reports</h2>
           <Table
             rows={query.data!.data.reports}
             columns={[
@@ -69,7 +56,7 @@ export function Security() {
               </Button>
             )}
           />
-          <h2 className="section-gap">Quarantined links</h2>
+          <h2 className="management-section-heading section-gap">Quarantined links</h2>
           <Table
             rows={query.data!.data.quarantined}
             columns={[
@@ -83,7 +70,7 @@ export function Security() {
               </Button>
             )}
           />
-          <h2 className="section-gap">Security alerts</h2>
+          <h2 className="management-section-heading section-gap">Security alerts</h2>
           <Table
             rows={query.data!.data.alerts}
             columns={[
@@ -92,7 +79,7 @@ export function Security() {
               { key: 'createdAt', label: 'When' },
             ]}
           />
-          <h2 className="section-gap">Moderation history</h2>
+          <h2 className="management-section-heading section-gap">Moderation history</h2>
           <Table
             rows={query.data!.data.moderation}
             columns={[
@@ -102,6 +89,23 @@ export function Security() {
               { key: 'createdAt', label: 'When' },
             ]}
           />
+          <details className="management-disclosure section-gap">
+            <summary>Reputation and geography configuration</summary>
+            <p>
+              Reputation mode:{' '}
+              {query.data!.data.reputationMode === 'local'
+                ? 'Local prohibited-domain rules. No external malware scan is being performed.'
+                : 'Configured external reputation provider.'}{' '}
+              Geography:{' '}
+              {query.data!.data.geographyAvailable
+                ? String(query.data!.data.geographySource ?? 'Configured source')
+                : 'unavailable; countries remain unknown'}
+              .{' '}
+              <a href="https://db-ip.com" target="_blank" rel="noreferrer">
+                IP Geolocation by DB-IP
+              </a>
+            </p>
+          </details>
         </>
       )}
       <Modal
@@ -132,6 +136,6 @@ export function Security() {
           }}
         />
       </Modal>
-    </>
+    </div>
   );
 }

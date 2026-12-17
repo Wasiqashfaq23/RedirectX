@@ -1,3 +1,4 @@
+import './core-workspaces.css';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -9,110 +10,129 @@ import { Button } from '../components/ui/button';
 import type { Analytics } from '../types';
 import { formatDate } from '../lib/utils';
 import { toast } from 'sonner';
-export function AnalyticsCharts({ data }: { data: Analytics }) {
+function TrafficChart({ data, compact = true }: { data: Analytics; compact?: boolean }) {
+  return (
+    <section className={compact ? 'card traffic-chart' : 'card section-gap'}>
+      <div className="page-header">
+        <h2>Traffic over time</h2>
+        <span className="muted">Successful redirects</span>
+      </div>
+      {data.series.length && (!compact || data.series.some((point) => point.clicks > 0)) ? (
+        <div className="chart" role="img" aria-label={`Traffic trend: ${data.clicks} total clicks`}>
+          <ResponsiveContainer>
+            <AreaChart data={data.series}>
+              <CartesianGrid vertical={false} stroke="var(--hover)" />
+              <XAxis
+                dataKey="date"
+                tickFormatter={(v) => formatDate(v, { month: 'short', day: 'numeric' })}
+                tickLine={false}
+                axisLine={false}
+                minTickGap={30}
+              />
+              <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
+              <Tooltip labelFormatter={(v) => formatDate(v)} />
+              <Area
+                type="monotone"
+                dataKey="clicks"
+                stroke={compact ? '#284dcc' : '#2563eb'}
+                fill={compact ? '#284dcc' : '#2563eb'}
+                fillOpacity={0.1}
+                strokeWidth={2}
+                isAnimationActive={!compact}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <Empty
+          title={compact ? 'No clicks in this period' : 'Your first click starts the story'}
+          description={
+            compact
+              ? 'Share a short link or choose a different date range.'
+              : 'Share a link to see actual traffic here.'
+          }
+        />
+      )}
+    </section>
+  );
+}
+
+function TrafficBreakdowns({ data, compact = true }: { data: Analytics; compact?: boolean }) {
+  const Group = compact ? 'details' : 'div';
+  const GroupHeading = compact ? 'summary' : 'h2';
   return (
     <>
-      <div className="card section-gap">
-        <div className="page-header">
-          <h2>Traffic over time</h2>
-          <span className="muted">Successful redirects</span>
-        </div>
-        {data.series.length ? (
-          <div className="chart" role="img" aria-label={`Traffic trend: ${data.clicks} total clicks`}>
-            <ResponsiveContainer>
-              <AreaChart data={data.series}>
-                <CartesianGrid vertical={false} stroke="var(--hover)" />
-                <XAxis
-                  dataKey="date"
-                  tickFormatter={(v) => formatDate(v, { month: 'short', day: 'numeric' })}
-                  tickLine={false}
-                  axisLine={false}
-                  minTickGap={30}
-                />
-                <YAxis tickLine={false} axisLine={false} allowDecimals={false} />
-                <Tooltip labelFormatter={(v) => formatDate(v)} />
-                <Area
-                  type="monotone"
-                  dataKey="clicks"
-                  stroke="#2563eb"
-                  fill="#2563eb"
-                  fillOpacity={0.1}
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <Empty
-            title="Your first click starts the story"
-            description="Share a link to see actual traffic here."
-          />
-        )}
-      </div>
-      <div className="three-column">
-        {[
-          'country',
-          'region',
-          'device',
-          'referrer',
-          'browser',
-          'os',
-          'variantId',
-          'ruleId',
-          'destination',
-          'utm_source',
-          'utm_medium',
-          'utm_campaign',
-          'utm_term',
-          'utm_content',
-          'campaignId',
-          'qrCodeId',
-        ].map((key) => (
-          <div className="card" key={key}>
-            <h2>
-              {
+      <section className={compact ? 'traffic-breakdowns' : undefined} aria-label="Traffic breakdowns">
+        {compact && <h2>Traffic breakdowns</h2>}
+        <div className={compact ? 'traffic-breakdown-grid' : 'three-column'}>
+          {[
+            'country',
+            'region',
+            'device',
+            'referrer',
+            'browser',
+            'os',
+            'variantId',
+            'ruleId',
+            'destination',
+            'utm_source',
+            'utm_medium',
+            'utm_campaign',
+            'utm_term',
+            'utm_content',
+            'campaignId',
+            'qrCodeId',
+          ].map((key) => (
+            <Group
+              className={compact ? 'traffic-breakdown' : 'card'}
+              key={key}
+              open={compact && data.breakdowns[key]?.length ? true : undefined}
+            >
+              <GroupHeading>
                 {
-                  country: 'Geography · estimated',
-                  region: 'Regions · estimated',
-                  device: 'Devices',
-                  referrer: 'Referrers',
-                  browser: 'Browsers',
-                  os: 'Operating systems',
-                  variantId: 'Experiment variants',
-                  ruleId: 'Routing rules',
-                  destination: 'Destinations',
-                  utm_source: 'UTM source',
-                  utm_medium: 'UTM medium',
-                  utm_campaign: 'UTM campaign',
-                  utm_term: 'UTM term',
-                  utm_content: 'UTM content',
-                  campaignId: 'Campaigns',
-                  qrCodeId: 'QR code scans',
-                }[key]
-              }
-            </h2>
-            {data.breakdowns[key]?.length ? (
-              <div className="metric-list">
-                {data.breakdowns[key].slice(0, 6).map((row) => (
-                  <div key={row.name}>
-                    <div className="metric-row">
-                      <span className="truncate">{row.name}</span>
-                      <strong>{row.count.toLocaleString()}</strong>
+                  {
+                    country: 'Geography · estimated',
+                    region: 'Regions · estimated',
+                    device: 'Devices',
+                    referrer: 'Referrers',
+                    browser: 'Browsers',
+                    os: 'Operating systems',
+                    variantId: 'Experiment variants',
+                    ruleId: 'Routing rules',
+                    destination: 'Destinations',
+                    utm_source: 'UTM source',
+                    utm_medium: 'UTM medium',
+                    utm_campaign: 'UTM campaign',
+                    utm_term: 'UTM term',
+                    utm_content: 'UTM content',
+                    campaignId: 'Campaigns',
+                    qrCodeId: 'QR code scans',
+                  }[key]
+                }
+              </GroupHeading>
+              {data.breakdowns[key]?.length ? (
+                <div className="metric-list">
+                  {data.breakdowns[key].slice(0, 6).map((row) => (
+                    <div key={row.name}>
+                      <div className="metric-row">
+                        <span className="truncate">{row.name}</span>
+                        <strong>{row.count.toLocaleString()}</strong>
+                      </div>
+                      <div className="metric-bar">
+                        <span
+                          style={{ width: `${Math.max(1, (row.count / Math.max(1, data.clicks)) * 100)}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="metric-bar">
-                      <span
-                        style={{ width: `${Math.max(1, (row.count / Math.max(1, data.clicks)) * 100)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="muted">No recorded traffic.</p>
-            )}
-          </div>
-        ))}
-      </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted">No recorded traffic.</p>
+              )}
+            </Group>
+          ))}
+        </div>
+      </section>
       <p className="muted">
         <small>
           {data.estimateNote}{' '}
@@ -124,6 +144,15 @@ export function AnalyticsCharts({ data }: { data: Analytics }) {
     </>
   );
 }
+export function AnalyticsCharts({ data }: { data: Analytics }) {
+  return (
+    <>
+      <TrafficChart data={data} compact={false} />
+      <TrafficBreakdowns data={data} compact={false} />
+    </>
+  );
+}
+
 export function Dashboard({ analyticsOnly = false }: { analyticsOnly?: boolean }) {
   const [days, setDays] = useState('30');
   const [params] = useSearchParams();
@@ -150,13 +179,13 @@ export function Dashboard({ analyticsOnly = false }: { analyticsOnly?: boolean }
       `scalelink-analytics.${format}`,
     ).catch((e) => toast.error(e.message));
   return (
-    <>
+    <div className="traffic-workspace">
       <PageHeader
         title={analyticsOnly ? 'Analytics' : 'Overview'}
         description={
           analyticsOnly
             ? 'Understand how people find and use your links.'
-            : 'Your workspace at a glance. Every metric comes from your links.'
+            : 'Track link status and traffic across your workspace.'
         }
         actions={
           <>
@@ -244,13 +273,11 @@ export function Dashboard({ analyticsOnly = false }: { analyticsOnly?: boolean }
               ];
           return (
             <>
-              <div className="stats-grid">
+              <dl className="traffic-stats">
                 {stats.map(([label, value]) => (
-                  <div className="stat" key={String(label)}>
-                    <span className="stat-label">{label}</span>
-                    <strong className="stat-value">
-                      {typeof value === 'number' ? value.toLocaleString() : value}
-                    </strong>
+                  <div className="traffic-stat" key={String(label)}>
+                    <dt>{label}</dt>
+                    <dd>{typeof value === 'number' ? value.toLocaleString() : value}</dd>
                     <small>
                       {label === 'Click growth'
                         ? 'Compared with previous period'
@@ -260,14 +287,15 @@ export function Dashboard({ analyticsOnly = false }: { analyticsOnly?: boolean }
                     </small>
                   </div>
                 ))}
-              </div>
+              </dl>
               {!analyticsOnly && (
-                <div className="filters section-gap">
+                <div className="traffic-status">
                   {['ACTIVE', 'EXPIRED', 'DISABLED', 'ARCHIVED', 'SCHEDULED', 'DRAFT']
                     .map((status) => [status, d.statuses?.[status] ?? 0] as const)
                     .map(([status, count]) => (
                       <Link key={status} to={`/app/links?status=${status}`}>
-                        <Badge>{status}</Badge> {count}
+                        <Badge>{status}</Badge>
+                        <strong>{count}</strong>
                       </Link>
                     ))}
                   <span className="muted">
@@ -276,7 +304,7 @@ export function Dashboard({ analyticsOnly = false }: { analyticsOnly?: boolean }
                   </span>
                 </div>
               )}
-              <AnalyticsCharts data={d} />
+              <TrafficChart data={d} />
               {!analyticsOnly && (
                 <section className="card">
                   <h2>Recent links</h2>
@@ -328,10 +356,11 @@ export function Dashboard({ analyticsOnly = false }: { analyticsOnly?: boolean }
                   </div>
                 )}
               </div>
+              <TrafficBreakdowns data={d} />
             </>
           );
         })()
       )}
-    </>
+    </div>
   );
 }

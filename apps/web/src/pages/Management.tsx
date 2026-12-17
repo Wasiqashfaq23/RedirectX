@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Search } from 'lucide-react';
 import { CampaignComparison } from '../features/CampaignComparison';
 import { ResourceManager } from '../components/ResourceManager';
 import {
@@ -19,13 +20,16 @@ import { useData, useAction } from '../hooks/data';
 import { api, download } from '../services/api';
 import { withUtm } from '@scalelink/shared';
 import type { Row } from '../types';
+import './management.css';
 const text = (name: string, label: string, required = false): Field => ({ name, label, required });
 export function Organization() {
   const folders = useData<Row[]>('/folders');
   return (
-    <>
+    <div className="management-page">
+      <PageHeader title="Organization" description="Organize and label links across your workspace." />
       <ResourceManager
         title="Folders"
+        nested
         description="Organize links into nested folders."
         path="/folders"
         fields={[
@@ -43,9 +47,10 @@ export function Organization() {
           { key: 'parentId', label: 'Parent' },
         ]}
       />
-      <div className="section-gap">
+      <section className="organization-tags" aria-label="Tags">
         <ResourceManager
           title="Tags"
+          nested
           description="Use consistent labels across your workspace."
           path="/tags"
           fields={[
@@ -58,13 +63,16 @@ export function Organization() {
               key: 'color',
               label: 'Color',
               render: (r) => (
-                <span style={{ borderLeft: `8px solid ${r.color}`, paddingLeft: 8 }}>{String(r.color)}</span>
+                <span className="tag-swatch">
+                  <span aria-hidden="true" style={{ backgroundColor: String(r.color) }} />
+                  {String(r.color)}
+                </span>
               ),
             },
           ]}
         />
-      </div>
-    </>
+      </section>
+    </div>
   );
 }
 export function Campaigns() {
@@ -76,7 +84,7 @@ export function Campaigns() {
   const duplicate = useAction((id: string) => api.post(`/campaigns/${id}/duplicate`), 'Campaign duplicated');
   const [goal, setGoal] = useState<Row>();
   return (
-    <>
+    <div className="management-page">
       <ResourceManager
         title="Campaigns"
         description="Connect links, QR codes, and goals around a shared objective."
@@ -136,8 +144,10 @@ export function Campaigns() {
           </>
         )}
       />
-      <CampaignComparison />
-      <UTMBuilder />
+      <section className="campaign-tools" aria-label="Campaign tools">
+        <CampaignComparison />
+        <UTMBuilder />
+      </section>
       <Modal
         open={!!assignment}
         onOpenChange={(v) => {
@@ -176,14 +186,14 @@ export function Campaigns() {
         />
         {goal && <GoalProgress id={goal.id} />}
       </Modal>
-    </>
+    </div>
   );
 }
 export function UTMBuilder() {
   const [result, setResult] = useState('');
   const nav = useNavigate();
   return (
-    <div className="card section-gap">
+    <div className="card campaign-builder">
       <h2>UTM builder</h2>
       <p className="muted">Existing query parameters and URL fragments are preserved.</p>
       <SmartForm
@@ -234,7 +244,7 @@ export function Domains() {
   );
   const [selected, setSelected] = useState<Row>();
   return (
-    <>
+    <div className="management-page">
       <ResourceManager
         title="Domains"
         description="Use verified custom domains for branded short links. DNS and TLS provisioning remain your hosting responsibility."
@@ -323,7 +333,7 @@ export function Domains() {
           }
         />
       </Modal>
-    </>
+    </div>
   );
 }
 export function Health() {
@@ -335,7 +345,7 @@ export function Health() {
     'Monitoring updated',
   );
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="Link Health"
         description="Scheduled destination checks use DNS-pinned, bounded public HTTP requests."
@@ -387,7 +397,7 @@ export function Health() {
           )}
         />
       )}
-    </>
+    </div>
   );
 }
 export function Approvals() {
@@ -398,7 +408,7 @@ export function Approvals() {
     'Decision recorded',
   );
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="Approvals"
         description="Review destinations before they become publicly available."
@@ -463,7 +473,7 @@ export function Approvals() {
           }}
         />
       </Modal>
-    </>
+    </div>
   );
 }
 export function ActivityLogs() {
@@ -472,7 +482,7 @@ export function ActivityLogs() {
   const path = `/audit-logs?search=${encodeURIComponent(search)}&page=${page}`;
   const query = useData<Row[]>(path);
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="Activity Logs"
         description="Workspace changes, actors, and operation outcomes."
@@ -492,15 +502,20 @@ export function ActivityLogs() {
           </>
         }
       />
-      <input
-        aria-label="Search audit logs"
-        placeholder="Search action, actor, or resource ID"
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
-          setPage(1);
-        }}
-      />
+      <div className="management-toolbar">
+        <div className="management-search">
+          <Search size={16} aria-hidden="true" />
+          <input
+            aria-label="Search audit logs"
+            placeholder="Search action, actor, or resource ID"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+      </div>
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -540,7 +555,7 @@ export function ActivityLogs() {
           Next
         </Button>
       </div>
-    </>
+    </div>
   );
 }
 

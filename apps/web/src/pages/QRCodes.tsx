@@ -1,3 +1,4 @@
+import './core-workspaces.css';
 import { useEffect, useRef, useState } from 'react';
 import QRCodeStyling from 'qr-code-styling';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -180,10 +181,10 @@ export function QRCodes() {
     reader.readAsDataURL(blob);
   };
   return (
-    <>
+    <div className="qr-workspace">
       <PageHeader
         title="QR Codes"
-        description="Dynamic QR codes with distinguishable traffic attribution."
+        description="Create QR codes and track scans by code."
         actions={
           <>
             <Button disabled={!canEdit} variant="outline" onClick={() => setBulk(true)}>
@@ -200,51 +201,55 @@ export function QRCodes() {
       ) : query.isError ? (
         <ErrorState error={query.error} />
       ) : !query.data?.data.length ? (
-        <Empty
-          title="Connect the physical and digital"
-          description="Create a QR code from a managed short link."
-        />
+        <Empty title="No QR codes yet" description="Create a QR code from a managed short link." />
       ) : (
-        <div className="link-grid">
+        <div className="qr-library">
           {query.data.data.map((q) => (
-            <article className="card" key={q.id}>
+            <article className="qr-record" key={q.id}>
               <Preview payload={q.payload} config={{ ...q.configuration, size: 200 }} />
-              <h2>{q.title}</h2>
-              <p className="muted">{q.description}</p>
-              {q.archived && <Badge>ARCHIVED</Badge>}
-              <div className="actions">
-                <Button size="sm" variant="outline" disabled={!canEdit} onClick={() => edit(q)}>
-                  Edit
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setExporting(q)}>
-                  Export
-                </Button>
-                <Button size="sm" variant="ghost" disabled={!canEdit} onClick={() => duplicate.mutate(q.id)}>
-                  Duplicate
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={!canEdit}
-                  onClick={() => action.mutate({ id: q.id, body: { archived: !q.archived } })}
-                >
-                  {q.archived ? 'Restore' : 'Archive'}
-                </Button>
-                <Button asChild size="sm" variant="ghost">
-                  <Link to={`/app/analytics?qrCodeId=${q.id}`}>Analytics</Link>
-                </Button>
-                {canEdit && (
-                  <Confirm
-                    title="Delete QR code?"
-                    description="Downloaded QR images still point to the underlying short link; attribution will stop for this identifier."
-                    onConfirm={async () => {
-                      await api.delete(`/qr-codes/${q.id}`);
-                      await query.refetch();
-                    }}
+              <div className="qr-record-body">
+                <h2>{q.title}</h2>
+                <p className="muted">{q.description}</p>
+                {q.archived && <Badge>ARCHIVED</Badge>}
+                <div className="actions">
+                  <Button size="sm" variant="outline" disabled={!canEdit} onClick={() => edit(q)}>
+                    Edit
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setExporting(q)}>
+                    Export
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canEdit}
+                    onClick={() => duplicate.mutate(q.id)}
                   >
-                    Delete
-                  </Confirm>
-                )}
+                    Duplicate
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canEdit}
+                    onClick={() => action.mutate({ id: q.id, body: { archived: !q.archived } })}
+                  >
+                    {q.archived ? 'Restore' : 'Archive'}
+                  </Button>
+                  <Button asChild size="sm" variant="ghost">
+                    <Link to={`/app/analytics?qrCodeId=${q.id}`}>Analytics</Link>
+                  </Button>
+                  {canEdit && (
+                    <Confirm
+                      title="Delete QR code?"
+                      description="Downloaded QR images still point to the underlying short link; attribution will stop for this identifier."
+                      onConfirm={async () => {
+                        await api.delete(`/qr-codes/${q.id}`);
+                        await query.refetch();
+                      }}
+                    >
+                      Delete
+                    </Confirm>
+                  )}
+                </div>
               </div>
             </article>
           ))}
@@ -469,6 +474,6 @@ export function QRCodes() {
           <Button onClick={() => void pdf().catch((e) => toast.error(e.message))}>PDF</Button>
         </div>
       </Modal>
-    </>
+    </div>
   );
 }

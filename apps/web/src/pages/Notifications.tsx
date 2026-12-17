@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Bell } from 'lucide-react';
 import { useData, useAction } from '../hooks/data';
 import { api } from '../services/api';
-import { PageHeader, Table, Loading, ErrorState } from '../components/common';
+import { PageHeader, Loading, ErrorState, Empty } from '../components/common';
 import { Button } from '../components/ui/button';
 import type { Row } from '../types';
+import './management.css';
 export function NotificationHistory() {
   const [category, setCategory] = useState('');
   const [page, setPage] = useState(1);
@@ -13,8 +15,9 @@ export function NotificationHistory() {
     'Notification updated',
   );
   const readAll = useAction(() => api.post('/notifications/read-all'), 'All notifications marked read');
+  const notifications = query.data?.data ?? [];
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="Notifications"
         description="Your persistent account and workspace notification history."
@@ -24,52 +27,70 @@ export function NotificationHistory() {
           </Button>
         }
       />
-      <select
-        aria-label="Notification category"
-        value={category}
-        onChange={(e) => {
-          setCategory(e.target.value);
-          setPage(1);
-        }}
-      >
-        <option value="">All categories</option>
-        {['links', 'health', 'team', 'approvals', 'security', 'developers', 'campaigns'].map((c) => (
-          <option key={c}>{c}</option>
-        ))}
-      </select>
+      <div className="management-toolbar">
+        <label htmlFor="notification-category">Category</label>
+        <select
+          id="notification-category"
+          aria-label="Notification category"
+          value={category}
+          onChange={(e) => {
+            setCategory(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All categories</option>
+          {['links', 'health', 'team', 'approvals', 'security', 'developers', 'campaigns'].map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+      </div>
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
         <ErrorState error={query.error} />
+      ) : notifications.length === 0 ? (
+        <Empty title="No notifications" description="Updates in this category will appear here." />
       ) : (
-        <Table
-          rows={query.data?.data ?? []}
-          columns={[
-            { key: 'title', label: 'Notification' },
-            { key: 'body', label: 'Details' },
-            { key: 'category', label: 'Category' },
-            { key: 'createdAt', label: 'Date' },
-            { key: 'readAt', label: 'Read' },
-          ]}
-          actions={(r) => (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => action.mutate({ id: r.id, change: { read: !r.readAt } })}
-              >
-                {r.readAt ? 'Mark unread' : 'Mark read'}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => action.mutate({ id: r.id, change: { dismiss: true } })}
-              >
-                Dismiss
-              </Button>
-            </>
-          )}
-        />
+        <ul className="notification-inbox">
+          {notifications.map((notification) => (
+            <li key={notification.id} className={notification.readAt ? '' : 'notification-unread'}>
+              <span className="notification-symbol">
+                <Bell size={18} aria-hidden="true" />
+              </span>
+              <div className="notification-summary">
+                <div className="notification-meta">
+                  <span>{String(notification.category)}</span>
+                  <time dateTime={String(notification.createdAt)}>
+                    {new Date(String(notification.createdAt)).toLocaleString()}
+                  </time>
+                  {!notification.readAt && <span className="notification-unread-label">Unread</span>}
+                </div>
+                <h2>{String(notification.title)}</h2>
+                <p>{String(notification.body)}</p>
+              </div>
+              <div className="actions">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={action.isPending}
+                  onClick={() =>
+                    action.mutate({ id: notification.id, change: { read: !notification.readAt } })
+                  }
+                >
+                  {notification.readAt ? 'Mark unread' : 'Mark read'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={action.isPending}
+                  onClick={() => action.mutate({ id: notification.id, change: { dismiss: true } })}
+                >
+                  Dismiss
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
       <div className="pagination">
         <Button variant="outline" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
@@ -84,6 +105,6 @@ export function NotificationHistory() {
           Next
         </Button>
       </div>
-    </>
+    </div>
   );
 }

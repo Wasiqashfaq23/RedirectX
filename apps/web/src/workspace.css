@@ -1,0 +1,164 @@
+/* Workspace tokens also reach dialogs and menus rendered through portals. */
+html:not(.dark) body:has(.app-shell) {
+  --background: 220 38% 97%;
+  --foreground: 218 43% 16%;
+  --primary: 226 67% 48%;
+  --primary-foreground: 0 0% 100%;
+  --border: 217 29% 87%;
+  --card: #fff;
+  --muted: #516079;
+  --hover: #eef2f9;
+  --accent: #e8efff;
+  --radius: 12px;
+  --shadow: none;
+}
+
+body:has(.app-shell) :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:where(.app-shell) .main-content {
+  min-width: 0;
+}
+
+:where(.app-shell) .page-header {
+  align-items: center;
+  padding-block: 4px 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+:where(.app-shell) .page-header h1 {
+  margin-bottom: 6px;
+  font-size: clamp(27px, 2.7vw, 38px);
+  letter-spacing: -0.032em;
+}
+
+:where(.app-shell) .page-header p {
+  margin: 0;
+  max-width: 65ch;
+}
+
+:where(.app-shell) .page-header > .actions {
+  flex: 0 0 auto;
+  max-width: 54%;
+  justify-content: flex-end;
+}
+
+:where(.app-shell) .page-header > .actions:empty {
+  display: none;
+}
+
+:where(.app-shell) .page-header select,
+:where(.app-shell) .filters select {
+  width: auto;
+  max-width: 100%;
+}
+
+:where(.app-shell) .card,
+:where(.app-shell) .stat {
+  box-shadow: none;
+}
+
+:where(.app-shell) .card > h2 {
+  margin-bottom: 14px;
+  letter-spacing: -0.02em;
+}
+
+:where(.app-shell) :is(.stat-value, table, .metric-row) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.app-shell) .table-wrap {
+  border-radius: var(--radius);
+}
+
+:where(.app-shell) :is(th, td) {
+  padding: 12px 16px;
+}
+
+:where(.app-shell) th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+:where(.app-shell) .table-wrap :is(a, button):focus-visible {
+  outline-offset: 1px;
+}
+
+:where(.app-shell) .empty {
+  background: var(--card);
+  border-style: solid;
+  padding: clamp(28px, 5vw, 56px) 20px;
+}
+
+:where(.app-shell) .empty p:last-child {
+  margin-bottom: 0;
+}
+
+:where(.app-shell) :is(.equal-columns, .three-column, .two-column) > * {
+  min-width: 0;
+}
+
+:where(.app-shell) :is(.code, pre) {
+  max-width: 100%;
+  overflow: auto;
+}
+
+body:has(.app-shell) .dialog-content {
+  border: 0;
+  border-radius: 16px;
+  max-height: min(88vh, 88dvh);
+}
+
+body:has(.app-shell) .dialog-close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+body:has(.app-shell) .dialog-close:hover {
+  background: var(--hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.app-shell) .dialog-content[data-state='open'] {
+    animation: workspace-dialog-in 160ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+  @keyframes workspace-dialog-in {
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 7px)); }
+    to { opacity: 1; transform: translate(-50%, -50%); }
+  }
+}
+
+@media (max-width: 900px) {
+  :where(.app-shell) .page-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :where(.app-shell) .page-header > .actions {
+    max-width: none;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  :where(.app-shell) .page-header {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+
+  :where(.app-shell) :is(.page-header, .filters, .pagination) .button {
+    min-height: 44px;
+  }
+
+  :where(.app-shell) :is(th, td) {
+    padding-inline: 12px;
+  }
+}

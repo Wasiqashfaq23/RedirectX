@@ -1,3 +1,4 @@
+import './management.css';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { usePermission } from '../hooks/permissions';
@@ -52,7 +53,7 @@ export function Experiments() {
       : api.post(`/links/${linkId}/experiments`, data);
   }, 'Experiment saved');
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="A/B Experiments"
         description="Distribute traffic and compare real outcomes. Conversions require recorded conversion events."
@@ -85,97 +86,99 @@ export function Experiments() {
           description="Create two destination variants to compare their traffic."
         />
       ) : (
-        query.data.data.map((e) => (
-          <article className="card" key={e.id}>
-            <div className="page-header">
-              <div>
-                <h2>{e.name}</h2>
-                <p className="muted">{e.link.title || e.link.code}</p>
-              </div>
-              <Badge>{e.status}</Badge>
-            </div>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Variant</th>
-                    <th>Destination</th>
-                    <th>Weight</th>
-                    <th>Winner</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {e.variants.map((v) => (
-                    <tr key={v.id}>
-                      <td>{v.name}</td>
-                      <td className="truncate">{v.destination}</td>
-                      <td>{v.weight}%</td>
-                      <td>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={!canEdit}
-                          onClick={() =>
-                            action.mutate({ id: e.id, data: { status: 'STOPPED', winnerId: v.id } })
-                          }
-                        >
-                          Select winner
-                        </Button>
-                      </td>
+        <div className="experiment-list">
+          {query.data.data.map((e) => (
+            <article className="experiment-article" key={e.id}>
+              <header className="experiment-intro">
+                <div>
+                  <h2>{e.name}</h2>
+                  <p className="muted">{e.link.title || e.link.code}</p>
+                </div>
+                <Badge>{e.status}</Badge>
+              </header>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Variant</th>
+                      <th>Destination</th>
+                      <th>Weight</th>
+                      <th>Winner</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="actions section-gap">
-              {canEdit && ['DRAFT', 'PAUSED'].includes(e.status) && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditingId(e.id);
-                    setName(e.name);
-                    setLink(e.link.id);
-                    setStart(e.startsAt?.slice(0, 16) ?? '');
-                    setEnd(e.endsAt?.slice(0, 16) ?? '');
-                    setVariants(e.variants.map((v) => ({ ...v })));
-                    setOpen(true);
-                  }}
-                >
-                  Edit configuration
+                  </thead>
+                  <tbody>
+                    {e.variants.map((v) => (
+                      <tr key={v.id}>
+                        <td>{v.name}</td>
+                        <td className="truncate">{v.destination}</td>
+                        <td>{v.weight}%</td>
+                        <td>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={!canEdit}
+                            onClick={() =>
+                              action.mutate({ id: e.id, data: { status: 'STOPPED', winnerId: v.id } })
+                            }
+                          >
+                            Select winner
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="actions section-gap">
+                {canEdit && ['DRAFT', 'PAUSED'].includes(e.status) && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditingId(e.id);
+                      setName(e.name);
+                      setLink(e.link.id);
+                      setStart(e.startsAt?.slice(0, 16) ?? '');
+                      setEnd(e.endsAt?.slice(0, 16) ?? '');
+                      setVariants(e.variants.map((v) => ({ ...v })));
+                      setOpen(true);
+                    }}
+                  >
+                    Edit configuration
+                  </Button>
+                )}
+                {['RUNNING', 'PAUSED', 'STOPPED', 'SCHEDULED'].map((status) => (
+                  <Button
+                    key={status}
+                    size="sm"
+                    variant="outline"
+                    disabled={!canEdit}
+                    onClick={() => action.mutate({ id: e.id, data: { status } })}
+                  >
+                    {{ RUNNING: 'Start', PAUSED: 'Pause', STOPPED: 'Stop', SCHEDULED: 'Schedule' }[status]}
+                  </Button>
+                ))}
+                <Button asChild size="sm" variant="outline">
+                  <Link to={`/app/analytics?experimentId=${e.id}`}>Compare results</Link>
                 </Button>
-              )}
-              {['RUNNING', 'PAUSED', 'STOPPED', 'SCHEDULED'].map((status) => (
                 <Button
-                  key={status}
+                  variant="ghost"
                   size="sm"
-                  variant="outline"
-                  disabled={!canEdit}
-                  onClick={() => action.mutate({ id: e.id, data: { status } })}
+                  onClick={() =>
+                    saveBlob(new Blob([csv(e.variants)], { type: 'text/csv' }), `${e.name}-variants.csv`)
+                  }
                 >
-                  {{ RUNNING: 'Start', PAUSED: 'Pause', STOPPED: 'Stop', SCHEDULED: 'Schedule' }[status]}
+                  Export variants
                 </Button>
-              ))}
-              <Button asChild size="sm" variant="outline">
-                <Link to={`/app/analytics?experimentId=${e.id}`}>Compare results</Link>
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  saveBlob(new Blob([csv(e.variants)], { type: 'text/csv' }), `${e.name}-variants.csv`)
-                }
-              >
-                Export variants
-              </Button>
-            </div>
-            <ExperimentResults id={e.id} />
-            <details className="section-gap">
-              <summary>Experiment history</summary>
-              <pre className="code">{JSON.stringify(e.history, null, 2)}</pre>
-            </details>
-          </article>
-        ))
+              </div>
+              <ExperimentResults id={e.id} />
+              <details className="section-gap">
+                <summary>Experiment history</summary>
+                <pre className="code">{JSON.stringify(e.history, null, 2)}</pre>
+              </details>
+            </article>
+          ))}
+        </div>
       )}
       <Modal open={open} onOpenChange={setOpen} title={editingId ? 'Edit experiment' : 'Create experiment'}>
         <form
@@ -284,7 +287,7 @@ export function Experiments() {
           </Button>
         </form>
       </Modal>
-    </>
+    </div>
   );
 }
 

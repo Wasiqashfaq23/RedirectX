@@ -22,6 +22,7 @@ import { NotificationHistory } from './pages/Notifications';
 import { Admin } from './pages/Admin';
 import { PublicLayout, Landing, Help, Legal, Abuse, SharedReport, NotFound } from './pages/Public';
 import './styles.css';
+import './workspace.css';
 const client = new QueryClient({
   defaultOptions: {
     queries: { staleTime: 30000, refetchOnWindowFocus: false, retry: 1 },

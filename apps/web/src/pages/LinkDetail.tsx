@@ -1,5 +1,6 @@
+import './core-workspaces.css';
 import { useState } from 'react';
-import { Copy, QrCode, Share2 } from 'lucide-react';
+import { ArrowLeft, Copy, QrCode, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,7 +30,10 @@ export function LinkDetail() {
   if (query.isError) return <ErrorState error={query.error} />;
   const link = query.data!.data;
   return (
-    <>
+    <div className="link-detail-workspace">
+      <Link className="link-detail-back" to="/app/links">
+        <ArrowLeft size={15} /> All links
+      </Link>
       <PageHeader
         title={link.title || `/${link.code}`}
         description={link.destination}
@@ -49,7 +53,10 @@ export function LinkDetail() {
         const shortUrl = `${link.domain?.platform === false ? `https://${link.domain.hostname}` : (config.data?.data.shortBaseUrl ?? '')}/${link.code}`;
         return (
           <div className="short-url-bar">
-            <code aria-label="Short URL">{shortUrl}</code>
+            <div className="short-url-value">
+              <span>Short URL</span>
+              <code aria-label="Short URL">{shortUrl}</code>
+            </div>
             <Button
               variant="outline"
               onClick={() => void navigator.clipboard.writeText(shortUrl).then(() => toast.success('Copied'))}
@@ -75,7 +82,7 @@ export function LinkDetail() {
           </div>
         );
       })()}
-      <div className="actions">
+      <div className="actions link-detail-controls">
         <Button
           variant="outline"
           onClick={() => action.mutate({ status: link.status === 'DISABLED' ? 'ACTIVE' : 'DISABLED' })}
@@ -103,7 +110,13 @@ export function LinkDetail() {
       </div>
       <div className="tabs">
         {['details', 'rules', 'history', 'monitoring'].map((t) => (
-          <Button key={t} variant="ghost" className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
+          <Button
+            key={t}
+            variant="ghost"
+            className={tab === t ? 'active' : ''}
+            aria-pressed={tab === t}
+            onClick={() => setTab(t)}
+          >
             {t[0].toUpperCase() + t.slice(1)}
           </Button>
         ))}
@@ -188,6 +201,6 @@ export function LinkDetail() {
           <HealthHistory linkId={link.id} />
         </div>
       )}
-    </>
+    </div>
   );
 }

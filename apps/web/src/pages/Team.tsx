@@ -6,6 +6,7 @@ import { PageHeader, Table, Loading, ErrorState, SmartForm, Confirm } from '../c
 import { Button } from '../components/ui/button';
 import { Modal } from '../components/ui/dialog';
 import type { Row } from '../types';
+import './management.css';
 export function Team() {
   const query = useData<{ members: Row[]; invitations: Row[] }>('/workspaces/current/members');
   const me = useMe();
@@ -23,7 +24,7 @@ export function Team() {
   );
   const canManage = ['OWNER', 'ADMIN'].includes(role ?? '');
   return (
-    <>
+    <div className="management-page">
       <PageHeader
         title="Team"
         description="Manage workspace membership and invitations."
@@ -35,6 +36,7 @@ export function Team() {
         <ErrorState error={query.error} />
       ) : (
         <>
+          <h2 className="management-section-heading">Members</h2>
           <Table
             rows={query.data?.data.members ?? []}
             columns={[
@@ -64,7 +66,7 @@ export function Team() {
               )
             }
           />
-          <h2 className="section-gap">Pending invitations</h2>
+          <h2 className="management-section-heading section-gap">Pending invitations</h2>
           <Table
             rows={query.data?.data.invitations ?? []}
             columns={[
@@ -89,7 +91,30 @@ export function Team() {
           />
         </>
       )}
-      <div className="card section-gap">
+      <details className="management-disclosure section-gap">
+        <summary>Permissions</summary>
+        <dl className="management-definition">
+          <div>
+            <dt>Owner</dt>
+            <dd>Full access, ownership transfer, and deletion.</dd>
+          </div>
+          <div>
+            <dt>Administrator</dt>
+            <dd>
+              Manage links, campaigns, members, domains, keys, and settings. Review moderation and audits.
+            </dd>
+          </div>
+          <div>
+            <dt>Editor</dt>
+            <dd>Manage links, campaigns, QR codes, rules, experiments, and analytics.</dd>
+          </div>
+          <div>
+            <dt>Viewer</dt>
+            <dd>Read workspace resources and analytics.</dd>
+          </div>
+        </dl>
+      </details>
+      <div className="section-gap">
         {role !== 'OWNER' && (
           <Confirm
             title="Leave workspace?"
@@ -102,20 +127,6 @@ export function Team() {
             Leave workspace
           </Confirm>
         )}
-        <h2>Permissions</h2>
-        <p>
-          <strong>Owner:</strong> full access, ownership transfer, and deletion.
-        </p>
-        <p>
-          <strong>Administrator:</strong> links, campaigns, members, domains, keys, settings, moderation, and
-          audits.
-        </p>
-        <p>
-          <strong>Editor:</strong> links, campaigns, QR codes, rules, experiments, and analytics.
-        </p>
-        <p>
-          <strong>Viewer:</strong> read-only resources and analytics.
-        </p>
       </div>
       <Modal
         open={open || !!editing}
@@ -153,6 +164,6 @@ export function Team() {
           }}
         />
       </Modal>
-    </>
+    </div>
   );
 }

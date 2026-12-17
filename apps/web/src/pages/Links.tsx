@@ -1,7 +1,19 @@
+import './core-workspaces.css';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Plus, Copy, Share2, LayoutGrid, List, Download, Upload } from 'lucide-react';
+import {
+  Plus,
+  Copy,
+  Share2,
+  LayoutGrid,
+  List,
+  Download,
+  Upload,
+  Search,
+  SlidersHorizontal,
+  ChevronRight,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useDebounced } from '../hooks/debounce';
 import { usePermission } from '../hooks/permissions';
@@ -130,7 +142,7 @@ export function Links() {
       </div>
     );
   return (
-    <>
+    <div className="links-workspace">
       <PageHeader
         title="Links"
         description="Create, organize, and control every destination."
@@ -150,100 +162,133 @@ export function Links() {
           </>
         }
       />
-      <div className="filters">
-        <input
-          aria-label="Search links"
-          placeholder="Search title, short code or destination…"
-          value={params.get('search') ?? ''}
-          onChange={(e) => setFilter('search', e.target.value)}
-        />
-        <select
-          aria-label="Status"
-          value={params.get('status') ?? ''}
-          onChange={(e) => setFilter('status', e.target.value)}
-        >
-          <option value="">All statuses</option>
-          {[
-            'DRAFT',
-            'PENDING',
-            'REJECTED',
-            'SCHEDULED',
-            'ACTIVE',
-            'DISABLED',
-            'EXPIRED',
-            'ARCHIVED',
-            'QUARANTINED',
-            'DELETED',
-          ].map((s) => (
-            <option key={s} value={s}>
-              {s.charAt(0) + s.slice(1).toLowerCase()}
-            </option>
-          ))}
-        </select>
-        {[
-          ['folderId', 'Folder', folders],
-          ['tagId', 'Tag', tags],
-          ['campaignId', 'Campaign', campaigns],
-          ['domainId', 'Domain', domains],
-        ].map(([key, label, data]) => (
-          <select
-            key={String(key)}
-            aria-label={String(label)}
-            value={params.get(String(key)) ?? ''}
-            onChange={(e) => setFilter(String(key), e.target.value)}
-          >
-            <option value="">All {String(label).toLowerCase()}s</option>
-            {(data as typeof folders).data?.data.map((r) => (
-              <option key={r.id} value={r.id}>
-                {String(r.name ?? r.hostname)}
-              </option>
-            ))}
-          </select>
-        ))}
-        <select
-          aria-label="Sort links"
-          value={params.get('sort') ?? 'createdAt'}
-          onChange={(e) => setFilter('sort', e.target.value)}
-        >
-          {[
-            ['createdAt', 'Date created'],
-            ['updatedAt', 'Last updated'],
-            ['title', 'Title'],
-            ['clickCount', 'Clicks'],
-            ['lastAccessedAt', 'Recently accessed'],
-          ].map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Sort direction"
-          value={params.get('direction') ?? 'desc'}
-          onChange={(e) => setFilter('direction', e.target.value)}
-        >
-          <option value="desc">Descending</option>
-          <option value="asc">Ascending</option>
-        </select>
-        <Button variant="outline" onClick={() => setFilter('favorite', params.get('favorite') ? '' : 'true')}>
-          Favorites
-        </Button>
-        <Button variant="outline" onClick={() => setGrid((v) => !v)} aria-label="Toggle table or grid">
-          {grid ? <List size={18} /> : <LayoutGrid size={18} />}
-        </Button>
-        {['csv', 'json'].map((f) => (
+      <div className="link-browser">
+        <div className="link-browser-toolbar">
+          <div className="link-browser-search">
+            <Search size={17} aria-hidden="true" />
+            <input
+              aria-label="Search links"
+              placeholder="Search title, short code or destination…"
+              value={params.get('search') ?? ''}
+              onChange={(e) => setFilter('search', e.target.value)}
+            />
+          </div>
           <Button
-            key={f}
-            size="sm"
             variant="outline"
-            onClick={() =>
-              void download(`/links/export?format=${f}`, `links.${f}`).catch((e) => toast.error(e.message))
-            }
+            aria-pressed={params.has('favorite')}
+            onClick={() => setFilter('favorite', params.get('favorite') ? '' : 'true')}
           >
-            <Download size={14} />
-            {f.toUpperCase()}
+            Favorites
           </Button>
-        ))}
+          <Button
+            variant="outline"
+            onClick={() => setGrid((v) => !v)}
+            aria-label="Toggle table or grid"
+            aria-pressed={grid}
+          >
+            {grid ? <List size={18} /> : <LayoutGrid size={18} />}
+          </Button>
+        </div>
+        <details
+          className="link-browser-filters"
+          open={
+            ['status', 'folderId', 'tagId', 'campaignId', 'domainId', 'sort', 'direction'].some((name) =>
+              params.has(name),
+            ) || undefined
+          }
+        >
+          <summary>
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>Filters and sorting</span>
+            <ChevronRight className="filter-disclosure-icon" size={15} aria-hidden="true" />
+          </summary>
+          <div className="filters">
+            <select
+              aria-label="Status"
+              value={params.get('status') ?? ''}
+              onChange={(e) => setFilter('status', e.target.value)}
+            >
+              <option value="">All statuses</option>
+              {[
+                'DRAFT',
+                'PENDING',
+                'REJECTED',
+                'SCHEDULED',
+                'ACTIVE',
+                'DISABLED',
+                'EXPIRED',
+                'ARCHIVED',
+                'QUARANTINED',
+                'DELETED',
+              ].map((s) => (
+                <option key={s} value={s}>
+                  {s.charAt(0) + s.slice(1).toLowerCase()}
+                </option>
+              ))}
+            </select>
+            {[
+              ['folderId', 'Folder', folders],
+              ['tagId', 'Tag', tags],
+              ['campaignId', 'Campaign', campaigns],
+              ['domainId', 'Domain', domains],
+            ].map(([key, label, data]) => (
+              <select
+                key={String(key)}
+                aria-label={String(label)}
+                value={params.get(String(key)) ?? ''}
+                onChange={(e) => setFilter(String(key), e.target.value)}
+              >
+                <option value="">All {String(label).toLowerCase()}s</option>
+                {(data as typeof folders).data?.data.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {String(r.name ?? r.hostname)}
+                  </option>
+                ))}
+              </select>
+            ))}
+            <select
+              aria-label="Sort links"
+              value={params.get('sort') ?? 'createdAt'}
+              onChange={(e) => setFilter('sort', e.target.value)}
+            >
+              {[
+                ['createdAt', 'Date created'],
+                ['updatedAt', 'Last updated'],
+                ['title', 'Title'],
+                ['clickCount', 'Clicks'],
+                ['lastAccessedAt', 'Recently accessed'],
+              ].map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Sort direction"
+              value={params.get('direction') ?? 'desc'}
+              onChange={(e) => setFilter('direction', e.target.value)}
+            >
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </div>
+        </details>
+        <div className="link-browser-export actions">
+          <span>Export</span>
+          {['csv', 'json'].map((f) => (
+            <Button
+              key={f}
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                void download(`/links/export?format=${f}`, `links.${f}`).catch((e) => toast.error(e.message))
+              }
+            >
+              <Download size={14} />
+              {f.toUpperCase()}
+            </Button>
+          ))}
+        </div>
       </div>
       {!!selected.length && (
         <div className="notice actions">
@@ -280,28 +325,29 @@ export function Links() {
           ))}
         </div>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>
+        <div className="table-wrap links-table">
+          <table role="table" aria-label="Workspace links">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">
                   <input
                     type="checkbox"
                     aria-label="Select all on this page"
                     checked={selected.length === query.data.data.length}
                     onChange={(e) => setSelected(e.target.checked ? query.data!.data.map((l) => l.id) : [])}
                   />
+                  <span className="links-table-mobile">Select all</span>
                 </th>
-                <th>Link</th>
-                <th>Status</th>
-                <th>Clicks</th>
-                <th>Actions</th>
+                <th role="columnheader">Link</th>
+                <th role="columnheader">Status</th>
+                <th role="columnheader">Clicks</th>
+                <th role="columnheader">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {query.data.data.map((l) => (
-                <tr key={l.id}>
-                  <td>
+                <tr key={l.id} role="row">
+                  <td role="cell">
                     <input
                       type="checkbox"
                       aria-label={`Select ${l.title || l.code}`}
@@ -311,18 +357,21 @@ export function Links() {
                       }
                     />
                   </td>
-                  <td>
+                  <td role="cell">
                     <Link className="link-title" to={`/app/links/${l.id}`}>
                       {l.title || `/${l.code}`}
                     </Link>
                     <small className="truncate muted">{l.destination}</small>
                     <small>{short(l)}</small>
                   </td>
-                  <td>
+                  <td role="cell">
                     <Badge>{l.effectiveStatus}</Badge>
                   </td>
-                  <td>{l.clickCount.toLocaleString()}</td>
-                  <td>{controls(l)}</td>
+                  <td role="cell">
+                    {l.clickCount.toLocaleString()}
+                    <span className="links-table-mobile"> clicks</span>
+                  </td>
+                  <td role="cell">{controls(l)}</td>
                 </tr>
               ))}
             </tbody>
@@ -330,7 +379,9 @@ export function Links() {
         </div>
       )}
       <div className="pagination">
-        <span className="muted">{query.data?.meta?.total ?? 0} links</span>
+        <span className="muted">
+          {query.data?.meta?.total ?? 0} {query.data?.meta?.total === 1 ? 'link' : 'links'}
+        </span>
         <div className="actions">
           <Button
             variant="outline"
@@ -437,6 +488,6 @@ export function Links() {
           }}
         />
       </Modal>
-    </>
+    </div>
   );
 }

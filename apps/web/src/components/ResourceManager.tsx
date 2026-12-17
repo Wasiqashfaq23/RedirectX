@@ -29,6 +29,7 @@ export function ResourceManager({
   createMethod = 'post',
   onSecret,
   createDefaults,
+  nested = false,
 }: {
   title: string;
   description: string;
@@ -43,6 +44,7 @@ export function ResourceManager({
   createMethod?: 'post' | 'put';
   onSecret?: (r: unknown) => void;
   createDefaults?: Record<string, unknown>;
+  nested?: boolean;
 }) {
   const canEdit = usePermission(
     path.includes('api-keys') || path.includes('webhooks') || path.includes('domains') ? 'ADMIN' : 'EDITOR',
@@ -55,26 +57,30 @@ export function ResourceManager({
   const create = useAction((data: Record<string, unknown>) =>
     editing ? api.patch(`${path}/${editing.id}`, data) : api[createMethod](path, data),
   );
+  const createButton = allowCreate && canEdit && (
+    <Button
+      onClick={() => {
+        setEditing(undefined);
+        setOpen(true);
+      }}
+    >
+      <Plus size={16} />
+      Create {singular(title)}
+    </Button>
+  );
   return (
     <>
-      <PageHeader
-        title={title}
-        description={description}
-        actions={
-          allowCreate &&
-          canEdit && (
-            <Button
-              onClick={() => {
-                setEditing(undefined);
-                setOpen(true);
-              }}
-            >
-              <Plus size={16} />
-              Create {singular(title)}
-            </Button>
-          )
-        }
-      />
+      {nested ? (
+        <header className="management-resource-heading">
+          <div>
+            <h2>{title}</h2>
+            <p className="muted">{description}</p>
+          </div>
+          {createButton}
+        </header>
+      ) : (
+        <PageHeader title={title} description={description} actions={createButton} />
+      )}
       {children}
       {query.isPending ? (
         <Loading />

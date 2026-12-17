@@ -68,7 +68,7 @@ test('Playwright browser UI walkthrough (21 checkpoints)', async ({ page }) => {
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       const text = await page.locator('body').innerText();
       expect(text.length).toBeGreaterThan(200);
-      expect(text).toMatch(/ScaleLink/i);
+      expect(text).toMatch(/RedirectX/i);
       return { actual: `Landing rendered (${text.length} chars)`, evidence: [await shot('01-public-landing')] };
     });
 
@@ -144,15 +144,16 @@ test('Playwright browser UI walkthrough (21 checkpoints)', async ({ page }) => {
       return { actual: 'Link detail rendered with destination and tabs', evidence: [await shot('09-link-detail')] };
     });
 
-    await checkpoint('UI-010', 'Analytics page renders charts', async () => {
+    await checkpoint('UI-010', 'Analytics page renders metrics and traffic state', async () => {
       await page.goto('/app/analytics');
       await expect(page.getByText('Analytics').first()).toBeVisible();
       await expect(page.getByText('Successful clicks').first()).toBeVisible();
       await expect(page.getByText('Estimated visitors').first()).toBeVisible();
       await expect(page.getByText('Conversions').first()).toBeVisible();
-      const metrics = await page.locator('main strong').count();
-      expect(metrics).toBeGreaterThanOrEqual(4);
-      return { actual: `Analytics rendered with ${metrics} metric values`, evidence: [await shot('10-analytics')] };
+      const metrics = page.locator('main .traffic-stats dd');
+      await expect(metrics).toHaveCount(4);
+      await expect(page.getByText('No clicks in this period')).toBeVisible();
+      return { actual: `Analytics rendered with ${await metrics.count()} metric values`, evidence: [await shot('10-analytics')] };
     });
 
     await checkpoint('UI-011', 'Settings page shows personal profile form', async () => {
