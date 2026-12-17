@@ -66,6 +66,7 @@ export async function record(def: CaseDef, ctx: Ctx) {
   executed.push(result);
   results.push(result);
   console.log(`${status === 'PASS' ? 'PASS' : 'FAIL'} ${def.id} ${def.title}${notes ? ` :: ${notes}` : ''}`);
+  return result;
 }
 
 function csvCell(value: string) {

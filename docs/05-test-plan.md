@@ -71,8 +71,8 @@ See 01 §5. Summary: API 4000, web 5173, redirects via `go.localhost`, Mailpit 8
 ## 7. Tools
 
 - Node 26 + tsx, node:test for existing suites.
-- Custom TypeScript harness for 200+ API cases (no new runtime deps).
-- Chrome DevTools Protocol driver (`tests/browser.ts`) for UI and axe injection.
+- Custom TypeScript harness for 200+ API cases; later added dev dependencies Playwright and selenium-webdriver for independent tool verification.
+- Chrome DevTools Protocol driver (`tests/browser.ts`) for original UI and axe injection; later Playwright and Selenium + Healenium browser/UI runs (`tests/playwright/`, `tests/selenium/`).
 - Custom Node load generator for performance.
 - Docker/psql/redis-cli for state inspection; Mailpit REST for email assertions; curl for spot checks.
 

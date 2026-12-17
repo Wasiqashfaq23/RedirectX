@@ -19,11 +19,11 @@ Risk-based and layer-oriented. High-risk areas (redirect runtime, authorization,
 | L1 Unit | Pure helpers/validation/auth primitives | `pnpm test` (node:test via tsx) | `tests/unit` |
 | L2 Integration (API+DB+Redis+SMTP-capture) | REST contract, persistence, auth flows, worker interplays | `pnpm test:integration` | `tests/integration.ts` |
 | L3 End-to-end API | Feature journeys across modules with real sessions | `pnpm test:e2e` | `tests/e2e.ts` |
-| L4 Browser E2E | Real Chrome via CDP against the SPA | `pnpm test:browser` | `tests/remaining-ui.ts`, `tests/browser.ts` |
+| L4 Browser E2E | Real Chrome against the SPA | original CDP suites; later Playwright and Selenium + Healenium | `tests/remaining-ui.ts`, `tests/browser.ts`, `tests/playwright/`, `tests/selenium/` |
 | L4 Worker/runtime | Queues, schedules, retention, worker shutdown | `pnpm test:remaining`, `pnpm test:scheduled` | `tests/remaining.ts`, `tests/scheduled.ts` |
 | L5 Security runtime | Authz, CSRF, SSRF, tenant isolation, signing, lockout | `pnpm test:security` | `tests/security-runtime.ts` |
-| L6 SQE case suite | 200+ registered cases mapped to requirements | `scripts/sqe/cases` | created for this report |
-| L7 Non-functional | Load, accessibility, responsiveness, compatibility | `scripts/sqe/perf`, axe CDP, manual | created for this report |
+| L6 SQE case suite | 200+ registered cases mapped to requirements | `scripts/sqe/cases`; Playwright runner later added | created for this report |
+| L7 Non-functional | Load, accessibility, responsiveness, compatibility | `scripts/sqe/perf`, axe CDP, manual; Playwright/Selenium UI verification added | created for this report |
 
 ### 2.2 Test types
 
@@ -86,5 +86,5 @@ Exit (release-quality signal for this report):
 ## 8. Constraints and risks to the strategy
 
 - Real external network used for destination health checks: flakiness mitigated with bounded retries and documented.
-- Headless Chrome available (no GUI browser automation framework in repo): CDP helper used; Firefox checked manually/spot via engine availability.
+- Headless Chrome available; original suites used custom CDP helpers, and Playwright plus Selenium + Healenium were added later for independent browser/UI verification. Firefox was not tested (not installed).
 - No time-travel/mocking framework for BullMQ schedules: suites manipulate DB state and use the real worker intervals.

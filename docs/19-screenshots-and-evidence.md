@@ -38,6 +38,10 @@ All evidence is stored inside the repository workspace; dates are 2026-12-17 unl
 | `docs/08-test-cases.csv` | 220 executable SQE cases: id, group, title, technique, type, priority, precondition, steps, expected, status, duration_ms, evidence, notes (regenerated from the final 220/220 run) |
 | `docs/defects.csv` | 8 defects, 12 fields each (status, severity, root cause, fix, regression evidence) |
 | `test-results/cases/results.json`, `test-results/cases/run.log` | Final SQE case run: 220 PASS / 0 FAIL |
+| `test-results/playwright/case-results.json`, `cases-run.log` | Playwright runner executing all 220 SQE cases: 220/220 PASS in 42.0s |
+| `test-results/playwright/ui-results.json`, `ui-run.log`, `results.json` | Playwright browser UI: 21/21 checkpoints; config reporter 1 expected / 0 unexpected; 20 screenshots in `test-results/playwright/screenshots/` |
+| `test-results/selenium/healenium-ui-results.json`, `healenium-ui.log` | Selenium WebDriver through Healenium proxy: 21/21 checkpoints; 20 screenshots in `test-results/selenium/screenshots/` |
+| `test-results/selenium/healenium-heal.*`, `healenium-db-proof.txt` | Real Healenium healing proof: failed `#heal-target` healed to `input#heal-target-moved` (score 0.9496, 436 ms); proxy log excerpt and database query result |
 | `test-results/automated/typecheck.log`, `lint.log` | Exit 0 for both static checks |
 | `test-results/automated/unit-tests.log` | Node test runner 11/11 pass |
 | `test-results/automated/integration.log` | Integration scenario pass line |
@@ -53,6 +57,8 @@ All evidence is stored inside the repository workspace; dates are 2026-12-17 unl
 | `test-results/security-extra/results.json`, `run.log` | 12 security probes with observed detail |
 | `test-results/probes/health.log`, `recovery.log` | Manual health queueing (two 202s, two results) and BROKEN→HEALTHY recovery timeline with notifications |
 | `scripts/sqe/*.ts` | Reproducible harness: runner (`run.ts`), case library (`lib.ts`), case groups (`cases/*.ts`), `manual-ui.ts`, `a11y.ts`, `compat.ts`, `perf.ts`, `security-extra.ts`, `probe-health.ts`, `probe-recovery.ts` |
+| `playwright.config.ts`, `tests/playwright/*.ts` | Playwright config, 220-case runner spec and 21-checkpoint browser UI spec |
+| `tests/selenium/*.ts` | Selenium + Healenium 21-checkpoint UI script and real healing proof script |
 
 ## 3. Reproduce
 
@@ -73,6 +79,10 @@ ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/perf.ts
 ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/security-extra.ts
 ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/probe-health.ts
 ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/probe-recovery.ts
+ALLOW_INTEGRATION_TESTS=1 NODE_OPTIONS=--conditions=development node --env-file=.env node_modules/@playwright/test/cli.js test tests/playwright/cases.spec.ts
+ALLOW_INTEGRATION_TESTS=1 NODE_OPTIONS=--conditions=development node --env-file=.env node_modules/@playwright/test/cli.js test tests/playwright/browser-ui.spec.ts
+ALLOW_INTEGRATION_TESTS=1 NODE_OPTIONS=--conditions=development HEALENIUM_PROXY_URL=http://127.0.0.1:18085 node --env-file=.env --import tsx tests/selenium/healenium-ui.ts
+node --import tsx tests/selenium/healenium-heal.ts
 ```
 
 Note: the 220-case suite and bulk suites assume the temporarily raised PlatformSettings rate limits used during this engagement (auth 200 / api 10000 / creation 10000); with default limits (10/120/60) flush Redis `limit:*` keys and expect rate-limit 429s in high-volume suites unless limits are raised for the run.

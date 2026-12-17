@@ -10,7 +10,7 @@ Prioritised follow-ups from this SQE engagement (none were implemented unless al
 
 ## P2 — Close verification and consistency gaps
 
-4. **Firefox/Gecko coverage.** Install a Firefox binary or adopt Playwright/WebDriver adapter in CI and repeat the viewport/dark-mode/open-redirect UI checks (NFR-COMP-01).
+4. **Firefox/Gecko coverage.** Playwright and Selenium WebDriver now exist for Chromium runs, so install a Firefox binary and add Playwright Firefox/WebDriver execution in CI for the viewport/dark-mode/open-redirect UI checks (NFR-COMP-01).
 5. **Exercise the production Docker images.** Build `apps/web` (nginx) and `apps/api` images, run the stack via `docker compose`, and verify DEF-007 headers plus SPA routing, `/assets/` caching and API proxying in the containerized topology (NFR-PORT-01).
 6. **Error envelope consistency.** Include `requestId` in the Zod 422 validation response alongside `issues` so every error envelope is correlatable; update `docs/api`/OpenAPI accordingly and add an assertion in TC-PLT-010-style tests.
 7. **Method-not-allowed semantics.** Consider adding explicit 405 handling (with `Allow` header) for known paths with unsupported methods; currently Express falls through to the unknown-route handler.

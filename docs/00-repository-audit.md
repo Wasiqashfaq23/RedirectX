@@ -18,7 +18,7 @@ Source code was treated as the single source of truth; prior Markdown claims wer
 | Auth primitives | argon2id, otpauth (TOTP), hashed sessions/CSRF tokens | server-side sessions in DB, `sl_session`/`sl_csrf` cookies |
 | QR | `qrcode` (API) + `qr-code-styling` (web) | PDF export via pdfkit |
 | Packaging | Docker multi-stage + docker-compose | `docker-compose.yml`, `docker-compose.hosting.yml`, Caddyfile |
-| Browser automation (tests) | Chrome DevTools Protocol (no Playwright) | Chrome at `/opt/google/chrome/chrome` (present) |
+| Browser automation (tests) | Initially custom Chrome DevTools Protocol helpers; later Playwright + Selenium/Healenium were added for additional verification | Chrome at `/opt/google/chrome/chrome` (present); ChromeDriver 155 added later |
 | Unit tests | `node:test` via tsx | `pnpm test` (11 tests in stable state) |
 
 ## 2. Architecture overview
@@ -108,7 +108,7 @@ packages/config     TS base config
 | `scripts/run-regression.mjs` | regression orchestrator | provisions ephemeral admin, resets rate limits, runs suites |
 | `docs/VERIFICATION.md`, `docs/REMAINING_VERIFICATION.md` | prior manual verification records (2026-12-11) | used only as audit input, not as SQE evidence |
 
-No Playwright, k6, axe-core, or ZAP dependencies are present in the repository.
+At baseline audit, no Playwright, k6, axe-core, or ZAP dependencies were present in the repository. Playwright and selenium-webdriver were added later for the additional tool runs documented in `docs/11-automated-test-execution.md`; axe-core and k6 were still not added as project dependencies.
 
 ## 7. Dependencies and third-party integrations
 

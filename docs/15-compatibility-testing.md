@@ -14,7 +14,7 @@
 | Chromium (Google Chrome) | **EXECUTED — PASS** | 40/40 viewport checks + dark scheme check |
 | Firefox (Gecko) | **NOT EXECUTED (BLOCKED by environment)** | No Firefox binary installed on the host (`/usr/bin`, `/opt` contain only Chrome); cannot verify NFR-COMP-01 Firefox clause in this environment |
 
-The harness is CDP-specific (`tests/browser.ts`), so even if another engine were installed it would need a WebDriver/Playwright-based adapter. This is a tooling gap, not a product failure.
+The compatibility scan remains CDP-specific (`scripts/sqe/compat.ts`). Playwright and Selenium WebDriver adapters were added later for Chromium UI verification, but the 40-check compatibility matrix and dark-mode scan were not repeated in Firefox; Firefox is still not installed. This remains a verification gap, not a product failure.
 
 ## 2. Viewport matrix (40 checks)
 
