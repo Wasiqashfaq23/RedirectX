@@ -4,10 +4,14 @@ import { randomUUID } from 'node:crypto';
 const originalFetch = globalThis.fetch;
 globalThis.fetch = (input, init = {}) =>
   originalFetch(input, { ...init, headers: { ...init.headers, Connection: 'close' } });
-export const base = 'http://localhost:4000',
-  origin = 'http://localhost:5173',
-  mailpit = 'http://localhost:8025';
+export const base = process.env.TEST_API_URL ?? 'http://localhost:4000',
+  origin = process.env.TEST_APP_ORIGIN ?? 'http://localhost:5173',
+  mailpit = process.env.TEST_MAILPIT_URL ?? 'http://localhost:8025';
 if (process.env.ALLOW_INTEGRATION_TESTS !== '1') throw new Error('Set ALLOW_INTEGRATION_TESTS=1');
+for (const endpoint of [base, origin, mailpit]) {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(endpoint).hostname))
+    throw new Error('Browser fixtures require an isolated local stack');
+}
 export const suffix = randomUUID().slice(0, 8),
   password = `Test-${randomUUID()}`;
 type Result = { status: number; result: { data?: any; meta?: any; error?: any } };

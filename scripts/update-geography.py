@@ -8,7 +8,15 @@ datetime.datetime.strptime(args.month, '%Y-%m')
 url = f'https://download.db-ip.com/free/dbip-country-lite-{args.month}.csv.gz'
 root = pathlib.Path(__file__).resolve().parents[1] / 'data/geo'
 root.mkdir(parents=True, exist_ok=True)
-with urllib.request.urlopen(url, timeout=120) as response:
+request = urllib.request.Request(
+    url,
+    headers={
+        # DB-IP's CDN rejects urllib's default Python user agent with HTTP 403.
+        'User-Agent': 'Mozilla/5.0 (compatible; RedirectX-Geography-Updater/1.0)',
+        'Referer': 'https://db-ip.com/db/download/ip-to-country-lite',
+    },
+)
+with urllib.request.urlopen(request, timeout=120) as response:
     data = response.read(50_000_001)
 if len(data) > 50_000_000: raise ValueError('Download exceeds expected bound')
 rows = gzip.decompress(data).decode().splitlines()

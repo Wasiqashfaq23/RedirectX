@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Test-only API envelopes are asserted at runtime. */
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createClient, password } from '../../tests/helpers.js';
+import { createClient, origin, password } from '../../tests/helpers.js';
 import { Browser } from '../../tests/browser.js';
 import { waitFor } from '../../tests/runtime.js';
 
-const OUT = 'docs/evidence/screenshots';
+const OUT = 'test-results/compat/screenshots';
 mkdirSync(OUT, { recursive: true });
 mkdirSync('test-results/compat', { recursive: true });
 
@@ -24,7 +24,15 @@ type Row = {
   note?: string;
 };
 const rows: Row[] = [];
-const browser = new Browser();
+const browser = new Browser(origin);
+const workspacePages = [
+  ['DASH', 'dashboard', '/app', 'Overview'],
+  ['LINKS', 'links', '/app/links', 'Links'],
+  ['QR', 'qr-codes', '/app/qr-codes', 'QR Codes'],
+  ['CAMPAIGNS', 'campaigns', '/app/campaigns', 'Campaigns'],
+  ['SETTINGS', 'settings', '/app/settings', 'Settings'],
+  ['ANALYTICS', 'analytics', '/app/analytics', 'Analytics'],
+] as const;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const owner = await createClient('sqe-compat');
 
@@ -35,7 +43,7 @@ async function shot(name: string) {
   return `${OUT}/${name}.png`;
 }
 
-async function visit(id: string, viewport: string, width: number, height: number, page: string, route: string, expect: string) {
+async function visit(id: string, viewport: string, width: number, height: number, page: string, route: string, heading: string) {
   try {
     await browser.call('Emulation.setDeviceMetricsOverride', {
       width,
@@ -44,7 +52,10 @@ async function visit(id: string, viewport: string, width: number, height: number
       mobile: width < 768,
     });
     await browser.go(route);
-    await browser.until(expect);
+    await waitFor(async () =>
+      browser.js(`document.querySelector('main h1')?.textContent?.trim() === ${JSON.stringify(heading)}`),
+    );
+    if (route === '/app/links') await browser.until('Compatibility seeded link');
     await sleep(250);
     const m = await browser.js(
       '({sw:document.documentElement.scrollWidth, iw:window.innerWidth, h:document.querySelector(\'h1\')?.textContent?.trim() ?? null})',
@@ -90,7 +101,6 @@ try {
     title: 'Compatibility seeded link',
   });
   assert.equal(link.status, 201);
-  const linkId = link.result.data.id;
 
   await browser.start();
   await browser.call('Network.enable');
@@ -104,15 +114,15 @@ try {
     ['wide-1920x1080', 1920, 1080],
   ];
   for (const [vp, w, h] of viewports) {
-    await visit(`COMPAT-PUBLIC-${vp}`, vp, w, h, 'landing', '/', 'ScaleLink');
-    await visit(`COMPAT-LOGIN-${vp}`, vp, w, h, 'login', '/login', 'Sign in');
+    await visit(`COMPAT-PUBLIC-${vp}`, vp, w, h, 'landing', '/', 'Links that keep moving.');
+    await visit(`COMPAT-LOGIN-${vp}`, vp, w, h, 'login', '/login', 'Welcome back');
   }
 
   await browser.call('Network.setCookies', {
     cookies: [...owner.cookies].map(([name, value]) => ({
       name,
       value,
-      domain: 'localhost',
+      domain: new URL(origin).hostname,
       path: '/',
       httpOnly: name === 'sl_session',
       sameSite: 'Lax',
@@ -120,12 +130,9 @@ try {
   });
 
   for (const [vp, w, h] of viewports) {
-    await visit(`COMPAT-DASH-${vp}`, vp, w, h, 'dashboard', '/app', 'Overview');
-    await visit(`COMPAT-LINKS-${vp}`, vp, w, h, 'links', '/app/links', 'Compatibility seeded link');
-    await visit(`COMPAT-DETAIL-${vp}`, vp, w, h, 'link-detail', `/app/links/${linkId}`, 'Compatibility seeded link');
-    await visit(`COMPAT-SETTINGS-${vp}`, vp, w, h, 'settings', '/app/settings', 'Personal profile');
-    await visit(`COMPAT-TEAM-${vp}`, vp, w, h, 'team', '/app/team', 'Team');
-    await visit(`COMPAT-ANALYTICS-${vp}`, vp, w, h, 'analytics', '/app/analytics', 'Analytics');
+    for (const [id, page, route, heading] of workspacePages) {
+      await visit(`COMPAT-${id}-${vp}`, vp, w, h, page, route, heading);
+    }
   }
 
   // Evidence screenshots at boundary widths + dark color scheme.
@@ -134,7 +141,7 @@ try {
   await browser.until('Compatibility seeded link');
   const mobileShot = await shot('21-compat-mobile-links');
   await browser.go('/');
-  await browser.until('ScaleLink');
+  await browser.until('RedirectX');
   const mobileLandingShot = await shot('22-compat-mobile-landing');
 
   await browser.call('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false });

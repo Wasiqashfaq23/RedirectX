@@ -1,15 +1,19 @@
-# ScaleLink 2.0
+# RedirectX
 
-ScaleLink is a multi-user link management application built as a pnpm monorepo: React/Vite frontend, Express management API, PostgreSQL/Prisma, Redis/BullMQ, SMTP email, and an isolated ordinary redirect handler.
+RedirectX is a link management application built with React, Express, PostgreSQL, Redis, and a background worker.
 
-**Status:** builds, type-checks, lints and runs locally. Verified against the running stack by 11 unit tests, the
-integration suite, a 140-check end-to-end suite, 60 remaining-workflow assertions, 17 security assertions,
-background-job checks, a 14-check browser walk-through (desktop and mobile, light and dark), and a 220-case SQE
-suite (see `docs/08-test-cases.csv`). Additional tool verification: Playwright ran all 220 cases (220/220) and a
-21-checkpoint browser UI walkthrough (21/21); Selenium WebDriver through Healenium ran the same 21 UI checkpoints
-(21/21) and healed a deliberately changed locator (score 0.9496). See [FEATURES.md](FEATURES.md) for per-feature evidence and the short list of items that are
-implemented but not yet covered by a test, and [docs/VERIFICATION.md](docs/VERIFICATION.md) for results. This is not
-a production security certification; review [docs/SECURITY.md](docs/SECURITY.md) before public deployment.
+The signed-in workspace has six pages.
+
+| Page | What you can do |
+| --- | --- |
+| Overview | Review link, click, and active campaign totals. |
+| Links | Enter a title and destination, generate a short URL, and copy it. |
+| QR Codes | Choose a link, generate its QR code, and download a PNG. |
+| Campaigns | Name a campaign, add existing links, and open campaign analytics. |
+| Analytics | Review clicks, estimated visitors, and QR visits by date range. |
+| Settings | Update your profile, reset your password, or change appearance. |
+
+The API and database retain existing records and redirect behavior, including links created with advanced options.
 
 ## Repository
 
@@ -30,7 +34,7 @@ Copy `.env.example` to `.env`, then set a PostgreSQL password (in both `POSTGRES
 
 ```sh
 pw=$(openssl rand -hex 16)
-sed -e "s/CHANGE_ME/$pw/g" \
+sed -e "s/CHANGE_ME_GENERATE_RANDOM/$pw/g" \
     -e "s/^ENCRYPTION_KEY=$/ENCRYPTION_KEY=$(openssl rand -hex 32)/" \
     -e "s/^VISITOR_HASH_KEY=$/VISITOR_HASH_KEY=$(openssl rand -hex 32)/" .env.example > .env
 ```
@@ -50,7 +54,7 @@ docker compose up -d postgres redis mailpit   # infrastructure only
 pnpm db:deploy                                # apply migrations
 pnpm db:seed                                  # optional; development only
 pnpm -r --filter './packages/*' build         # shared packages (needed for typecheck/build)
-pnpm dev                                      # web :5173, API + redirects :4000, worker
+SMTP_HOST=localhost pnpm dev                  # web :5173, API + redirects :4000, worker
 ```
 
 Open http://localhost:5173, register, and open the verification email in Mailpit at http://localhost:8025. New users
@@ -84,45 +88,52 @@ Set ADMIN_EMAIL for an existing account and run:
 pnpm admin:provision
 ```
 
-Existing users are promoted without overwriting their password or verification status. To create a new account, supply a unique ADMIN_PASSWORD of at least 12 characters in the environment; remove it immediately after provisioning and enroll TOTP. There is no hardcoded administrator login.
+Existing users are promoted without overwriting their password or verification status. To provision a new administrator for API tests, supply a unique ADMIN_PASSWORD of at least 12 characters in the environment and remove it after provisioning. There is no hardcoded administrator login.
 
 ## Verification
 
-The setup commands under [Local development](#local-development) are the project's original instructions. They were used to bring up the evaluated stack (`pnpm dev` with Postgres/Redis/Mailpit containers) but were not re-executed during the final documentation pass.
+Run build, analysis, and unit checks from the repository root.
 
 ```sh
-pnpm typecheck   # verified 2026-12-17: exit 0
-pnpm lint        # verified 2026-12-17: exit 0, 0 warnings
-pnpm test        # verified 2026-12-17: 11/11 unit tests
-pnpm -r --filter './packages/*' build   # not re-run in the final documentation pass
-pnpm build       # not re-run in the final documentation pass
+pnpm -r --filter './packages/*' build
+pnpm typecheck
+pnpm lint
+pnpm test
 ```
 
-The functional suites run against a local stack (API, worker, PostgreSQL, Redis, Mailpit). They create and delete
-their own temporary accounts and refuse to target anything but localhost. These are the commands used for the
-recorded runs (last full run 2026-12-17; not re-executed after the final documentation edits):
+### Chrome workspace tests
+
+Start a disposable local stack with the web app on port 5173, the API on port 4000, and Mailpit on port 8025. The test worker must send to Mailpit because the browser fixtures register and verify temporary accounts. Keep production SMTP credentials out of the test stack.
 
 ```sh
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/integration.ts
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/e2e.ts
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/remaining.ts
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/security-runtime.ts
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/scheduled.ts
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx tests/remaining-ui.ts
+ALLOW_INTEGRATION_TESTS=1 pnpm test:browser
 ```
 
-`tests/scheduled.ts` uses `docker compose exec postgres` to make a report due now. The admin/e2e run requires
-provisioning and passing the admin credentials first:
+The Playwright walkthrough covers the six workspace pages, including profile, password, and appearance. Set `CHROME_PATH` if Chrome is installed somewhere other than `/opt/google/chrome/chrome`. For an isolated loopback stack on other ports, set `TEST_APP_ORIGIN`, `TEST_API_URL`, and `TEST_MAILPIT_URL`. The walkthrough saves screenshots in `test-results/playwright/simple/`. To check all six pages at five viewport sizes, run `ALLOW_INTEGRATION_TESTS=1 pnpm exec tsx scripts/sqe/compat.ts`. Results go to `test-results/compat/`.
+
+### Chrome locator recovery with Healenium
+
+Start a [Healenium](https://github.com/healenium/healenium) proxy backed by Selenium or ChromeDriver. Chrome must be able to reach the app URL from its own network. If Chrome runs inside a container, its loopback address belongs to that container. Set `HEALENIUM_PROXY_URL` to the proxy endpoint and `CHROME_BIN` to Chrome on the driver host when needed.
 
 ```sh
-ADMIN_EMAIL=admin-test@example.test ADMIN_PASSWORD=<12+ chars> pnpm admin:provision
-ALLOW_INTEGRATION_TESTS=1 TEST_ADMIN_EMAIL=admin-test@example.test TEST_ADMIN_PASSWORD=<same> \
-  node --env-file=.env --import tsx tests/e2e.ts
+ALLOW_INTEGRATION_TESTS=1 HEALENIUM_PROXY_URL=http://127.0.0.1:18085 pnpm test:healing
 ```
 
-The suites register several accounts from one address. With the default platform auth limit (10 credential
-requests per 10 minutes per IP), raise it for test runs in Platform admin → Settings, or flush the `limit:*` keys in
-Redis between runs.
+The test records a working profile input locator, changes the input ID to simulate a UI update, and uses Healenium to recover the lookup. It checks that the recovered field saves the profile and records the result in `test-results/selenium/simple-healing.json`.
+
+### API and worker regression suites
+
+Run these against the disposable local stack. The suites create temporary accounts. The scheduled-job suite also uses `docker compose exec postgres` to make a report due immediately.
+
+```sh
+ALLOW_INTEGRATION_TESTS=1 pnpm test:integration
+ALLOW_INTEGRATION_TESTS=1 pnpm test:e2e
+ALLOW_INTEGRATION_TESTS=1 pnpm test:remaining
+ALLOW_INTEGRATION_TESTS=1 pnpm test:security
+ALLOW_INTEGRATION_TESTS=1 pnpm test:scheduled
+```
+
+For privileged end-to-end cases, provision a test administrator and set `TEST_ADMIN_EMAIL` and `TEST_ADMIN_PASSWORD` for the runner. Between runs, reset test-stack rate-limit counters if account creation or sign-in starts receiving HTTP 429.
 
 ## Important behavior
 
@@ -139,24 +150,16 @@ Redis between runs.
 
 ## SQE deliverables (2026-12-17)
 
-This repository contains a complete Software Quality Engineering evidence set in `docs/` (start with `docs/COVER.md`):
+The Software Quality Engineering evidence set in `docs/` describes the application before the workspace was simplified. Start with `docs/COVER.md`. The current browser commands are in [Verification](#verification).
 
 - **Requirements & planning:** `00-repository-audit.md`, `01-introduction-and-scope.md`, `02-system-requirements.md` (66 FR + 15 NFR), `03-iso-25010-quality-model.md`, `04-test-strategy.md`, `05-test-plan.md`, `06-risk-analysis.md`, `07-test-design.md`.
 - **Test cases & execution:** `08-test-cases.csv` (220 executable cases, 220 PASS), `09-traceability-matrix.md`, `10-manual-test-execution.md` (21/21), `11-automated-test-execution.md`, `12-performance-testing.md`, `13-security-testing.md`, `14-accessibility-testing.md`, `15-compatibility-testing.md`.
 - **Defects & reports:** `16-defect-report.md` + `defects.csv` (8 defects: 6 fixed, DEF-004 performance and DEF-008 mobile header clipping open), `17-fixes-and-regression.md`, `18-metrics-and-measurements.md`, `19-screenshots-and-evidence.md`, `20-conclusion.md`, `21-future-recommendations.md`, `22-sqe-process-report.md`.
 - **Evidence:** 24 screenshots in `docs/evidence/screenshots/`, logs and JSON results in `test-results/{automated,cases,manual,perf,a11y,compat,security-extra,probes}/`; Playwright proof (20 UI screenshots) in `test-results/playwright/`; Selenium + Healenium proof (20 UI screenshots, healing proof, proxy/DB excerpts) in `test-results/selenium/`.
-- **Reproducible harness:** `scripts/sqe/` (`run.ts` + `lib.ts` + `cases/*.ts` for the 220 cases; `manual-ui.ts`, `a11y.ts`, `compat.ts`, `perf.ts`, `security-extra.ts`, `probe-health.ts`, `probe-recovery.ts`); Playwright config/specs in `playwright.config.ts` and `tests/playwright/`; Selenium + Healenium scripts in `tests/selenium/`.
+- **API case harness:** `scripts/sqe/run.ts`, `scripts/sqe/lib.ts`, and `scripts/sqe/cases/`.
 
 ```sh
-pnpm test:cases   # last run 2026-12-17: 220/220; needs raised rate limits (see note below)
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/manual-ui.ts   # verified 2026-12-17: 21/21
-ALLOW_INTEGRATION_TESTS=1 NODE_OPTIONS=--conditions=development node --env-file=.env node_modules/@playwright/test/cli.js test tests/playwright/cases.spec.ts        # 220/220
-ALLOW_INTEGRATION_TESTS=1 NODE_OPTIONS=--conditions=development node --env-file=.env node_modules/@playwright/test/cli.js test tests/playwright/browser-ui.spec.ts   # 21/21
-ALLOW_INTEGRATION_TESTS=1 NODE_OPTIONS=--conditions=development HEALENIUM_PROXY_URL=http://127.0.0.1:18085 node --env-file=.env --import tsx tests/selenium/healenium-ui.ts   # 21/21 through Healenium
-node --import tsx tests/selenium/healenium-heal.ts   # real healing proof: score 0.9496
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/perf.ts
-ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/security-extra.ts
-# AXE_PATH=/path/to/axe.min.js ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/a11y.ts
+pnpm test:cases
 ```
 
 The SQE case suite assumes temporarily raised PlatformSettings rate limits (auth 200 / api 10000 / creation 10000) and flushed Redis `limit:*` keys; restore defaults (auth 10 / api 120 / creation 60) afterwards.

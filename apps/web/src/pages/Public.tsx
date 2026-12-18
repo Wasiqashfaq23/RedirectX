@@ -4,10 +4,8 @@ import {
   ArrowRight,
   Shield,
   BarChart3,
-  Globe,
   QrCode,
-  Users,
-  GitBranch,
+  Megaphone,
   Activity,
   Check,
   ArrowUpRight,
@@ -49,32 +47,10 @@ export function PublicLayout() {
   );
 }
 const features = [
-  [
-    'One home for your links',
-    'Organize destinations with folders, tags, campaigns, and a shared workspace.',
-    Link2,
-  ],
-  [
-    'Routing that adapts',
-    'Send visitors to the right destination with ordered rules and weighted experiments.',
-    GitBranch,
-  ],
-  [
-    'Understand your traffic',
-    'Explore real clicks and conversions, with privacy-conscious visitor estimates.',
-    BarChart3,
-  ],
-  [
-    'Designed for teams',
-    'Give each teammate the access they need and review links before publication.',
-    Users,
-  ],
-  [
-    'Your own domains',
-    'Use verified custom domains with infrastructure managed by your hosting team.',
-    Globe,
-  ],
-  ['Connect with QR codes', 'Create dynamic, attributed QR codes and measure visits from each code.', QrCode],
+  ['Shorten links', 'Give a destination a title and copy a short URL you can share.', Link2],
+  ['Create QR codes', 'Choose a saved link and download its QR code.', QrCode],
+  ['Group links into campaigns', 'Organize your links and see campaign traffic in one place.', Megaphone],
+  ['Understand your traffic', 'See clicks, estimated visitors, and QR visits over time.', BarChart3],
 ] as const;
 export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
   return (
@@ -82,11 +58,10 @@ export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
       <section className="hero">
         <div className="hero-copy">
           <p className="eyebrow">REDIRECTX / LINK INFRASTRUCTURE</p>
-          <h1>{featuresOnly ? 'Every destination, in one connected workspace.' : 'Links that keep moving.'}</h1>
-          <p className="hero-lede">
-            Create recognizable links, route every visitor with intent, and see the signal behind each click.
-            A calm control plane for teams who care where the web leads.
-          </p>
+          <h1>
+            {featuresOnly ? 'Every destination, in one connected workspace.' : 'Links that keep moving.'}
+          </h1>
+          <p className="hero-lede">Shorten links, turn them into QR codes, and see how people use them.</p>
           <div className="actions">
             <Button asChild>
               <Link to="/register">
@@ -98,16 +73,24 @@ export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
             </Button>
           </div>
           <div className="hero-proof" aria-label="RedirectX capabilities">
-            <span><Check size={14} /> No credit card</span>
-            <span><Check size={14} /> Built for teams</span>
-            <span><Check size={14} /> API-first</span>
+            <span>
+              <Check size={14} /> No credit card
+            </span>
+            <span>
+              <Check size={14} /> Built for teams
+            </span>
+            <span>
+              <Check size={14} /> API-first
+            </span>
           </div>
         </div>
         <div className="hero-console" aria-label="RedirectX workspace preview">
           <div className="console-topline">
             <span className="console-dot" aria-hidden="true" />
             <span>Workspace / Overview</span>
-            <span className="console-live"><Activity size={13} /> Live</span>
+            <span className="console-live">
+              <Activity size={13} /> Live
+            </span>
           </div>
           <div className="console-heading">
             <div>
@@ -117,46 +100,79 @@ export function Landing({ featuresOnly = false }: { featuresOnly?: boolean }) {
             <ArrowUpRight size={18} aria-hidden="true" />
           </div>
           <div className="console-metrics">
-            <div><span>Clicks</span><strong>24,892</strong><small>+18.4%</small></div>
-            <div><span>Active links</span><strong>1,284</strong><small>+6.2%</small></div>
+            <div>
+              <span>Clicks</span>
+              <strong>24,892</strong>
+              <small>+18.4%</small>
+            </div>
+            <div>
+              <span>Active links</span>
+              <strong>1,284</strong>
+              <small>+6.2%</small>
+            </div>
           </div>
           <div className="console-chart" aria-hidden="true">
-            <span style={{ height: '35%' }} /><span style={{ height: '54%' }} /><span style={{ height: '42%' }} />
-            <span style={{ height: '72%' }} /><span style={{ height: '61%' }} /><span style={{ height: '84%' }} />
-            <span style={{ height: '69%' }} /><span style={{ height: '96%' }} />
+            <span style={{ height: '35%' }} />
+            <span style={{ height: '54%' }} />
+            <span style={{ height: '42%' }} />
+            <span style={{ height: '72%' }} />
+            <span style={{ height: '61%' }} />
+            <span style={{ height: '84%' }} />
+            <span style={{ height: '69%' }} />
+            <span style={{ height: '96%' }} />
           </div>
-          <div className="console-row"><span><Link2 size={14} /> go.redirectx.io/summer</span><strong>8,420</strong></div>
-          <div className="console-row"><span><Link2 size={14} /> go.redirectx.io/onboarding</span><strong>5,104</strong></div>
+          <div className="console-row">
+            <span>
+              <Link2 size={14} /> go.redirectx.io/summer
+            </span>
+            <strong>8,420</strong>
+          </div>
+          <div className="console-row">
+            <span>
+              <Link2 size={14} /> go.redirectx.io/onboarding
+            </span>
+            <strong>5,104</strong>
+          </div>
         </div>
       </section>
       <section className="feature-section" aria-label="RedirectX features">
         <div className="section-intro">
           <p className="eyebrow">THE CONTROL PLANE</p>
           <h2>Less dashboard. More direction.</h2>
-          <p className="muted">The essentials are close at hand, so your team can move from signal to action without hunting through a maze of settings.</p>
+          <p className="muted">
+            The essentials are close at hand, so your team can move from signal to action without hunting
+            through a maze of settings.
+          </p>
         </div>
         <div className="feature-list">
           {features.map(([title, body, Icon], index) => (
             <article className="feature-item" key={title}>
               <span className="feature-number">0{index + 1}</span>
               <Icon size={20} aria-hidden="true" />
-              <div><h3>{title}</h3><p className="muted">{body}</p></div>
+              <div>
+                <h3>{title}</h3>
+                <p className="muted">{body}</p>
+              </div>
               <ArrowUpRight size={17} className="feature-arrow" aria-hidden="true" />
             </article>
           ))}
         </div>
       </section>
       <section className="security-band section-gap">
-        <div className="security-mark"><Shield size={24} /></div>
+        <div className="security-mark">
+          <Shield size={24} />
+        </div>
         <div>
           <p className="eyebrow">BUILT FOR TRUST</p>
           <h2>Control, without guesswork.</h2>
           <p className="muted">
-            Use password protection, expiration, approval workflows, scoped API keys, and activity logs.
-            RedirectX labels unavailable geographic and reputation integrations honestly.
+            Every account requires email verification before it can manage links. Visitor counts are
+            estimates.
           </p>
         </div>
-        <Link to="/help" className="text-link">Read the docs <ArrowRight size={15} /></Link>
+        <Link to="/help" className="text-link">
+          Read the docs <ArrowRight size={15} />
+        </Link>
       </section>
     </main>
   );
@@ -169,39 +185,23 @@ export function Help() {
       {[
         [
           'How do I create a link?',
-          'Open Links, choose Create link, enter an HTTP or HTTPS destination, and save. Workspace policy may require an administrator to approve it.',
+          'Open Links, choose Create link, enter a title and an HTTP or HTTPS destination, then select Shorten link. Copy the short URL when it appears.',
         ],
         [
-          'Can I edit a destination later?',
-          'Yes. Open the link and edit its destination. Its domain and short code remain unchanged. Approval policy may require another review.',
+          'How do I make a QR code?',
+          'Open QR Codes, select Create QR code, and pick a saved link. Download the PNG to share it.',
         ],
         [
-          'Why is a country unknown?',
-          'Geography requires a trusted configured source. Without one, RedirectX leaves the value unknown. Allowlist restrictions deny unknown regions.',
+          'How do I group links into a campaign?',
+          'Create a campaign by name and add links to it. Choose View analytics to see traffic for that campaign.',
         ],
         [
           'Are unique visitors exact?',
-          'No. Visitor identifiers are pseudonymous and rotate daily; visitors can be counted again across days or devices.',
+          'Visitor identifiers rotate daily. A visitor can be counted again across days or devices.',
         ],
         [
-          'How are QR visits measured?',
-          'Each saved QR code adds a distinct identifier to its managed short URL. Ordinary link visits are not automatically counted as QR scans.',
-        ],
-        [
-          'How do custom domains work?',
-          'Add a domain, publish the specified DNS ownership record, and retry verification. Your infrastructure administrator must also configure hostname routing and TLS.',
-        ],
-        [
-          'How do I track conversions?',
-          'Send authenticated conversion events to the management API with a unique event key and goal. No conversion rate is inferred from clicks alone.',
-        ],
-        [
-          'Where do local emails go?',
-          'In local development, Mailpit captures verification emails. Public deployments send them through the configured SMTP provider.',
-        ],
-        [
-          'Why did my link stop working?',
-          'Check its status, activation and expiration, approval, click cap, protection rules, workspace restrictions, and domain verification.',
+          'How do I change my password?',
+          'In Settings, enter your current and new password under Reset password. If you cannot sign in, use Forgot password on the sign-in page.',
         ],
       ].map(([q, a]) => (
         <details className="card" key={q}>

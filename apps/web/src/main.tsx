@@ -1,25 +1,16 @@
 import React, { useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster, toast } from 'sonner';
 import { useApp } from './stores/app';
-import { RoleBoundary } from './components/RoleBoundary';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthPage } from './pages/AuthPage';
 import { Dashboard } from './pages/Dashboard';
 import { Links } from './pages/Links';
-import { LinkDetail } from './pages/LinkDetail';
-import { Experiments } from './pages/Experiments';
 import { QRCodes } from './pages/QRCodes';
-import { Organization, Campaigns, Domains, Health, Approvals, ActivityLogs } from './pages/Management';
-import { Team } from './pages/Team';
+import { Campaigns } from './pages/Campaigns';
 import { Settings } from './pages/Settings';
-import { Developers } from './pages/Developers';
-import { Reports } from './pages/Reports';
-import { Security } from './pages/Security';
-import { NotificationHistory } from './pages/Notifications';
-import { Admin } from './pages/Admin';
 import { PublicLayout, Landing, Help, Legal, Abuse, SharedReport, NotFound } from './pages/Public';
 import './styles.css';
 import './workspace.css';
@@ -115,44 +106,11 @@ function App() {
             <Route path="app" element={<AppLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="links" element={<Links />} />
-              <Route path="links/:id" element={<LinkDetail />} />
-              <Route path="organization" element={<Organization />} />
               <Route path="qr-codes" element={<QRCodes />} />
               <Route path="campaigns" element={<Campaigns />} />
               <Route path="analytics" element={<Dashboard analyticsOnly />} />
-              <Route path="experiments" element={<Experiments />} />
-              <Route path="health" element={<Health />} />
-              <Route path="approvals" element={<Approvals />} />
-              <Route path="team" element={<Team />} />
-              <Route path="domains" element={<Domains />} />
-              <Route
-                path="security"
-                element={
-                  <RoleBoundary minimum="ADMIN">
-                    <Security />
-                  </RoleBoundary>
-                }
-              />
-              <Route
-                path="developers"
-                element={
-                  <RoleBoundary minimum="ADMIN">
-                    <Developers />
-                  </RoleBoundary>
-                }
-              />
-              <Route
-                path="activity"
-                element={
-                  <RoleBoundary minimum="ADMIN">
-                    <ActivityLogs />
-                  </RoleBoundary>
-                }
-              />
               <Route path="settings" element={<Settings />} />
-              <Route path="reports" element={<Reports />} />
-              <Route path="notifications" element={<NotificationHistory />} />
-              <Route path="admin" element={<Admin />} />
+              <Route path="*" element={<Navigate to="/app" replace />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

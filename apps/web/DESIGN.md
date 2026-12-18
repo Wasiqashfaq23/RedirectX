@@ -1,24 +1,27 @@
 # RedirectX workspace
 
-The workspace is built for frequent use on a daylight desktop and for quick checks on phones. The public site has its own visual system.
+The workspace is used on daylight desktops for frequent link operations, with quick checks on phones. Public pages keep their existing separate visual system.
 
 ## Direction contract
 
-**Thesis**
-A link operations desk built around lists, inspection, and direct actions.
+**THESIS**
+RedirectX is a link operations desk organized around destinations and next actions. It refuses the default grid of boxed metric cards: users should scan links, spot what needs attention, and copy or edit without opening a stack of panels.
 
-**Visual language**
-Cool paper, white work surfaces, navy ink, and cobalt for primary actions, selection, and links. Fine rules align records and separate sections. Functional statuses use text with restrained semantic color.
+**OWN-WORLD**
+Cool near-white canvas, deep blue-black text, cobalt for primary actions and selected navigation, and semantic green, amber, and red for status. Data is aligned by columns and separated with hairlines; surfaces stay open unless a dialog, menu, or form needs containment.
 
-**Workflow**
-Keep workspace identity and route context in the shell. Start lists with their controls, put the relevant action beside the title, and give details, analytics, and settings the space their content needs.
+**STORY**
+Show the current section, its useful controls, and real data states in that order. Make creating, copying, and inspecting a short link direct. Keep empty, loading, disabled, and failure states explicit and recoverable.
 
-**First viewport**
-A narrow navigation rail frames a full-width workspace. A compact context bar sits above the title and the current task, with filters or section navigation immediately below. Mobile collapses the rail into a drawer and wraps control groups before allowing overflow inside tables.
+**FIRST VIEWPORT**
+A compact left rail and slim context bar frame a full-width page. The heading and primary action share one line. Overview leads with a compact traffic summary and recent-link rows; Links leads with search/filter controls and a dense, readable list. Status and row actions remain visible without opening detail panels.
 
-**Form**
-Code-led operational workspace, using the user's light-theme brief. Seed unavailable.
+**FORM**
+Code-led list-first workspace, chosen for fast scanning and direct operations; seed:eb365acceceb9534.
+
+**FINISH**
+unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Implementation
 
-Use a system UI face with tabular numerals for data. Work surfaces use a 12px radius and thin borders. Reserve layered shadows for menus and dialogs. Align controls and split panes on an 8px rhythm. Prefer inline text for feedback and avoid motion that delays or shifts the task. Keep focus visible, labels explicit, and button targets comfortable on touch devices. Preserve existing explicit theme preferences.
+Use a system UI face with tabular numerals for data. Keep the default theme light while honoring explicit saved appearance preferences. Prefer typography, whitespace, and alignment over nested cards. Use restrained borders only to distinguish controls and group table rows. Keep contrast at WCAG AA, focus indicators visible, labels explicit, controls comfortable on touch screens, and reduced-motion preferences respected.

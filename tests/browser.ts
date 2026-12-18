@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { waitFor } from './runtime.js';
 export class Browser {
+  constructor(private readonly origin = 'http://localhost:5173') {}
   process!: ChildProcess;
   socket!: WebSocket;
   sequence = 0;
@@ -82,7 +83,7 @@ export class Browser {
     return r.result.value;
   }
   async go(path: string) {
-    await this.call('Page.navigate', { url: `http://localhost:5173${path}` });
+    await this.call('Page.navigate', { url: new URL(path, this.origin).href });
     await waitFor(
       async () => await this.js("document.readyState==='complete' && !!document.querySelector('h1')"),
     );

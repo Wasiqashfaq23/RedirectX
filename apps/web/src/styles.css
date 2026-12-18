@@ -731,7 +731,7 @@ textarea {
   display: none;
 }
 .notification-list {
-  max-width: 370px;
+  max-width: min(370px, calc(100vw - 24px));
   max-height: 480px;
   overflow: auto;
 }
@@ -950,7 +950,7 @@ textarea {
   display: none;
 }
 @media (max-width: 760px) {
-  .breadcrumb-root {
+  .topbar .breadcrumb {
     display: none;
   }
   .topbar .search-icon {
@@ -961,7 +961,36 @@ textarea {
   flex: 1 1 auto;
 }
 @media (max-width: 760px) {
+  .topbar > .actions:first-child {
+    flex: none;
+  }
   .topbar > .actions:last-child {
-    gap: 0;
+    gap: 4px;
+  }
+  .topbar button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .account-trigger {
+    min-width: 0;
+    max-width: 38vw;
+  }
+  .account-trigger span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .account-trigger svg {
+    flex-shrink: 0;
+  }
+  .page-header > .actions {
+    width: 100%;
+  }
+  .page-header > .actions select {
+    width: auto;
+    max-width: 100%;
+  }
+  .page-header > .actions:empty {
+    display: none;
   }
 }

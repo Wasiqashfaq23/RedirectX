@@ -40,3 +40,7 @@ test-results/
 
 # Local submission archives (docs.zip, submission zip, split test archives)
 /*.zip
+.agents/
+.claude/
+.codex/
+.kiro/
