@@ -106,10 +106,12 @@ pnpm test
 Start a disposable local stack with the web app on port 5173, the API on port 4000, and Mailpit on port 8025. The test worker must send to Mailpit because the browser fixtures register and verify temporary accounts. Keep production SMTP credentials out of the test stack.
 
 ```sh
-ALLOW_INTEGRATION_TESTS=1 pnpm test:browser
+pnpm run pnpm:test
+# Visible Chrome walkthrough:
+pnpm run pnpm:manual
 ```
 
-The Playwright walkthrough covers the six workspace pages, including profile, password, and appearance. Set `CHROME_PATH` if Chrome is installed somewhere other than `/opt/google/chrome/chrome`. For an isolated loopback stack on other ports, set `TEST_APP_ORIGIN`, `TEST_API_URL`, and `TEST_MAILPIT_URL`. The walkthrough saves screenshots in `test-results/playwright/simple/`. To check all six pages at five viewport sizes, run `ALLOW_INTEGRATION_TESTS=1 pnpm exec tsx scripts/sqe/compat.ts`. Results go to `test-results/compat/`.
+The automated suite runs the six-page workflow plus Analytics and invalid-link regression cases. The manual checklist is `tests/manual-six-page.md`. Chrome defaults to `/opt/google/chrome/google-chrome`; set `CHROME_PATH` if it is installed elsewhere. For an isolated loopback stack on other ports, set `TEST_APP_ORIGIN`, `TEST_API_URL`, and `TEST_MAILPIT_URL`. Screenshots are saved in `test-results/playwright/simple/`. To check all six pages at five viewport sizes, run `ALLOW_INTEGRATION_TESTS=1 pnpm exec tsx scripts/sqe/compat.ts`. Results go to `test-results/compat/`.
 
 ### Chrome locator recovery with Healenium
 

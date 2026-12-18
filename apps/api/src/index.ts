@@ -5,7 +5,7 @@ import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
 import swagger from 'swagger-ui-express';
 import { db } from '@scalelink/database';
-import { env } from './config/env.js';
+import { appOrigins, env } from './config/env.js';
 import { errorHandler, asyncRoute, AppError } from './lib/core.js';
 import { redis, jobs } from './lib/redis.js';
 import { originGuard, rateLimit } from './middleware/auth.js';
@@ -43,7 +43,12 @@ app.use(
   }),
 );
 app.use(helmet());
-app.use(cors({ origin: env.APP_ORIGIN, credentials: true }));
+app.use(
+  cors({
+    origin: (origin, callback) => callback(null, !origin || appOrigins.has(origin)),
+    credentials: true,
+  }),
+);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '16kb' }));
 app.use(cookieParser());

@@ -23,10 +23,11 @@
     "format": "prettier --write .",
     "test:scheduled": "NODE_OPTIONS=--conditions=development tsx tests/scheduled.ts",
     "test:remaining": "tsx tests/remaining.ts",
-    "test:browser": "playwright test browser-ui.spec.ts",
+    "test:browser": "ALLOW_INTEGRATION_TESTS=1 playwright test browser-ui.spec.ts six-page-cases.spec.ts six-page-regressions.spec.ts",
+    "pnpm:test": "ALLOW_INTEGRATION_TESTS=1 playwright test browser-ui.spec.ts six-page-cases.spec.ts six-page-regressions.spec.ts",
+    "pnpm:manual": "ALLOW_INTEGRATION_TESTS=1 playwright test browser-ui.spec.ts six-page-cases.spec.ts six-page-regressions.spec.ts --headed",
     "test:healing": "tsx tests/selenium/healenium-ui.ts",
     "test:security": "tsx tests/security-runtime.ts",
-    "test:cases": "ALLOW_INTEGRATION_TESTS=1 node --env-file=.env --import tsx scripts/sqe/run.ts",
     "test:regression": "node scripts/run-regression.mjs"
   },
   "devDependencies": {

@@ -8,6 +8,7 @@ const envSchema = z.object({
     .string()
     .url()
     .transform((value) => new URL(value).origin),
+  APP_EXTRA_ORIGINS: z.string().default(''),
   PUBLIC_API_URL: z.string().url(),
   SHORT_BASE_URL: z.string().url(),
   PLATFORM_DOMAIN: z.string().min(1),
@@ -20,6 +21,13 @@ const envSchema = z.object({
   REPUTATION_API_KEY: z.string().optional(),
 });
 export const env = envSchema.parse(process.env);
+export const appOrigins = new Set([
+  env.APP_ORIGIN,
+  ...env.APP_EXTRA_ORIGINS.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+    .map((origin) => new URL(origin).origin),
+]);
 if (env.NODE_ENV === 'production' && !env.APP_ORIGIN.startsWith('https://'))
   throw new Error('Production APP_ORIGIN must use HTTPS');
 

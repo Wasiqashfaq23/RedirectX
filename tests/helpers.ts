@@ -2,8 +2,11 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 const originalFetch = globalThis.fetch;
-globalThis.fetch = (input, init = {}) =>
-  originalFetch(input, { ...init, headers: { ...init.headers, Connection: 'close' } });
+globalThis.fetch = (input, init: RequestInit = {}) => {
+  const headers = new Headers(init.headers);
+  headers.set('Connection', 'close');
+  return originalFetch(input, { ...init, headers });
+};
 export const base = process.env.TEST_API_URL ?? 'http://localhost:4000',
   origin = process.env.TEST_APP_ORIGIN ?? 'http://localhost:5173',
   mailpit = process.env.TEST_MAILPIT_URL ?? 'http://localhost:8025';

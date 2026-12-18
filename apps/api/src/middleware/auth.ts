@@ -3,7 +3,7 @@ import { db, type User, type Session } from '@scalelink/database';
 import { roleRank, type WorkspaceRole } from '@scalelink/shared';
 import { asyncRoute, AppError, hash } from '../lib/core.js';
 import { limit, redis } from '../lib/redis.js';
-import { env } from '../config/env.js';
+import { appOrigins, env } from '../config/env.js';
 declare global {
   namespace Express {
     interface Request {
@@ -137,7 +137,7 @@ export const platformAdmin: RequestHandler = (req, _res, next) => {
 export const originGuard: RequestHandler = (req, _res, next) => {
   if (
     !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
-    req.headers.origin !== env.APP_ORIGIN &&
+    !appOrigins.has(req.headers.origin ?? '') &&
     (!req.headers.authorization?.startsWith('Bearer sl_') ||
       !!req.cookies.sl_session ||
       req.path.startsWith('/auth') ||

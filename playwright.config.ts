@@ -16,7 +16,7 @@ export default defineConfig({
     baseURL: process.env.TEST_APP_ORIGIN ?? 'http://localhost:5173',
     headless: true,
     launchOptions: {
-      executablePath: process.env.CHROME_PATH ?? '/opt/google/chrome/chrome',
+      executablePath: process.env.CHROME_PATH ?? '/opt/google/chrome/google-chrome',
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
     },
     screenshot: 'off',

@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- Test-only API/CDP response envelopes are asserted at runtime. */
-/** Browser automation through Chrome's DevTools protocol; no downloaded driver required. */
+
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -13,7 +12,7 @@ export class Browser {
   async start() {
     mkdirSync('.artifacts/browser', { recursive: true });
     this.process = spawn(
-      process.env.CHROME_PATH ?? '/opt/google/chrome/chrome',
+      process.env.CHROME_PATH ?? '/opt/google/chrome/google-chrome',
       [
         '--headless=new',
         '--disable-extensions',

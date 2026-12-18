@@ -1,0 +1,20 @@
+# Apply with: docker compose -f docker-compose.yml -f docker-compose.cloudflare.yml up -d --build
+# Cloudflare Tunnel terminates public TLS and routes by hostname to these loopback services.
+# Add public hostnames in the tunnel dashboard:
+#   redirectx.app     -> http://localhost:5173
+#   go.redirectx.app  -> http://localhost:4000
+# Keep the local app origin available for development on this machine.
+services:
+  api:
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN}
+      APP_EXTRA_ORIGINS: http://localhost:5173
+      PUBLIC_API_URL: https://${SHORT_DOMAIN:?Set SHORT_DOMAIN}
+      SHORT_BASE_URL: https://${SHORT_DOMAIN:?Set SHORT_DOMAIN}
+      PLATFORM_DOMAIN: ${SHORT_DOMAIN:?Set SHORT_DOMAIN}
+      TRUST_PROXY_HOPS: 1
+  worker:
+    environment:
+      NODE_ENV: production
+      APP_ORIGIN: https://${APP_DOMAIN:?Set APP_DOMAIN}
