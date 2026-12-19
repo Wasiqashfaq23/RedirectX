@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/index.ts",
     "build": "tsc",
-    z"start": "node dist/index.js",
+    "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "admin:provision": "tsx --env-file=../../.env src/provision-admin.ts"
   },

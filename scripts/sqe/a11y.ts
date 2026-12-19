@@ -71,7 +71,7 @@ try {
   await browser.call('Network.clearBrowserCookies');
   await browser.call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
-  await analyze('A11Y-PUBLIC', '/', 'Public landing', 'ScaleLink');
+  await analyze('A11Y-PUBLIC', '/', 'Public landing', 'RedirectX');
   await analyze('A11Y-LOGIN', '/login', 'Login page', 'Sign in');
 
   await browser.call('Network.setCookies', {
@@ -87,7 +87,7 @@ try {
   await analyze('A11Y-DASHBOARD', '/app', 'Dashboard', 'Overview');
   await analyze('A11Y-LINKS', '/app/links', 'Links list', 'Accessibility seeded link');
   await analyze('A11Y-ANALYTICS', '/app/analytics', 'Analytics', 'Analytics');
-  await analyze('A11Y-SETTINGS', '/app/settings', 'Settings', 'Personal profile');
+  await analyze('A11Y-SETTINGS', '/app/settings', 'Settings', 'Profile');
 
   // Targeted structural checks outside axe: labels, images, focus indicator, tab order.
   await browser.go('/login');

@@ -4,7 +4,7 @@ import { Builder, By, until, type WebDriver } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 import { createClient, origin, password } from '../helpers';
 
-const proxy = process.env.HEALENIUM_PROXY_URL ?? 'http://127.0.0.1:18085/wd/hub';
+const proxy = process.env.HEALENIUM_PROXY_URL ?? 'http://127.0.0.1:18085';
 const options = new chrome.Options();
 options.setChromeBinaryPath(process.env.CHROME_BIN ?? '/opt/google/chrome/google-chrome');
 options.addArguments('--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=1280,900');
